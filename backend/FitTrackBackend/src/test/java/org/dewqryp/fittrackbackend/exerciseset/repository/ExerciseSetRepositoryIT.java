@@ -1,9 +1,8 @@
-package org.dewqryp.fittrackbackend.exerciseset.integration;
+package org.dewqryp.fittrackbackend.exerciseset.repository;
 
 import org.dewqryp.fittrackbackend.exercise.entity.Exercise;
 import org.dewqryp.fittrackbackend.exercise.repository.ExerciseRepository;
 import org.dewqryp.fittrackbackend.exerciseset.entity.ExerciseSet;
-import org.dewqryp.fittrackbackend.exerciseset.repository.ExerciseSetRepository;
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.user.repository.UserRepository;
 import org.dewqryp.fittrackbackend.workoutsession.entity.WorkoutSession;
