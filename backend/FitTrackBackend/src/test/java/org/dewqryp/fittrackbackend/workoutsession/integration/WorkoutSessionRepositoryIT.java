@@ -96,7 +96,7 @@ public class WorkoutSessionRepositoryIT {
                 () -> assertEquals(firstWorkoutSession.getId(), workoutSession.get(0).getId()),
                 () -> assertEquals(firstWorkoutSession1.getId(), workoutSession.get(1).getId())
         );
-        
+
 
     }
 
