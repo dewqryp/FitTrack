@@ -5,12 +5,12 @@ import org.dewqryp.fittrackbackend.exercise.entity.Exercise;
 import org.dewqryp.fittrackbackend.exercise.repository.ExerciseRepository;
 import org.dewqryp.fittrackbackend.exerciseset.dto.ExerciseSetCreateRequest;
 import org.dewqryp.fittrackbackend.exerciseset.dto.ExerciseSetResponse;
+import org.dewqryp.fittrackbackend.exerciseset.dto.ExerciseSetUpdateRequest;
 import org.dewqryp.fittrackbackend.exerciseset.entity.ExerciseSet;
 import org.dewqryp.fittrackbackend.exerciseset.exception.ExerciseSetAlreadyExistsException;
 import org.dewqryp.fittrackbackend.exerciseset.repository.ExerciseSetRepository;
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.user.repository.UserRepository;
-import org.dewqryp.fittrackbackend.workoutsession.dto.WorkoutSessionResponse;
 import org.dewqryp.fittrackbackend.workoutsession.entity.WorkoutSession;
 import org.dewqryp.fittrackbackend.workoutsession.exceptions.WorkoutSessionIsAlreadyFinishedException;
 import org.dewqryp.fittrackbackend.workoutsession.repository.WorkoutSessionRepository;
@@ -221,5 +221,243 @@ public class ExerciseSetServiceIT {
                 () -> assertEquals(1, sets.get(1).getSetNumber()),
                 () -> assertNotEquals(sets.get(0).getExercise().getId(), sets.get(1).getExercise().getId())
         );
+    }
+
+    @Test
+    void shouldUpdateExerciseSet(){
+        User user  = userRepository.save(new User("User", "User", "user-" + UUID.randomUUID() + "@example.com", "hashed-password"));
+        WorkoutSession workoutSession = new WorkoutSession(user, null, "Notes");
+        workoutSession.setStartedAt(OffsetDateTime.now());
+        WorkoutSession savedWorkoutSession = workoutSessionRepository.save(workoutSession);
+        Exercise exercise = exerciseRepository.save(new Exercise("Exercise", "Exercise", "Exercise", "Exercise", user));
+        ExerciseSet exerciseSet = exerciseSetRepository.save(new ExerciseSet(savedWorkoutSession, exercise, 1, 12, BigDecimal.valueOf(82.5)));
+        ExerciseSetUpdateRequest request = new ExerciseSetUpdateRequest(2, 10, BigDecimal.valueOf(100));
+        exerciseSetService.updateExerciseSet(exerciseSet.getId(), savedWorkoutSession.getId(), request, user);
+        ExerciseSet updatedExerciseSet = exerciseSetRepository.findById(exerciseSet.getId()).orElseThrow();
+        assertAll(
+                () -> assertEquals(exerciseSet.getId(),updatedExerciseSet.getId()),
+                () -> assertEquals(exerciseSet.getExercise().getId(),updatedExerciseSet.getExercise().getId()),
+                () -> assertEquals(exerciseSet.getWorkoutSession().getId(),updatedExerciseSet.getWorkoutSession().getId()),
+                () -> assertEquals(request.setNumber(),updatedExerciseSet.getSetNumber()),
+                () -> assertEquals(request.weight(),updatedExerciseSet.getWeight()),
+                () -> assertEquals(request.reps(),updatedExerciseSet.getReps()),
+                () -> assertEquals(exerciseSet.getCreatedAt(),updatedExerciseSet.getCreatedAt())
+        );
+    }
+
+    @Test
+    void shouldNotUpdateNonExistingExerciseSet() {
+        User user = userRepository.save(
+                new User("User", "User", "missing-" + UUID.randomUUID() + "@example.com", "hashed-password")
+        );
+
+        UUID sessionId = UUID.randomUUID();
+        UUID setId = UUID.randomUUID();
+
+        ExerciseSetUpdateRequest request =
+                new ExerciseSetUpdateRequest(2, 10, BigDecimal.valueOf(100));
+
+        assertThrows(
+                EntityNotFoundException.class,
+                () -> exerciseSetService.updateExerciseSet(setId, sessionId, request, user)
+        );
+
+        assertTrue(exerciseSetRepository.findById(setId).isEmpty());
+    }
+
+    @Test
+    void shouldNotUpdateExerciseSetOwnedByAnotherUser() {
+        User owner = userRepository.save(
+                new User("Owner", "User", "owner-" + UUID.randomUUID() + "@example.com", "hashed-password")
+        );
+
+        User anotherUser = userRepository.save(
+                new User("Another", "User", "another-" + UUID.randomUUID() + "@example.com", "hashed-password")
+        );
+
+        Exercise exercise = exerciseRepository.save(
+                new Exercise("Exercise", "Description", "Muscle", "Equipment", owner)
+        );
+
+        WorkoutSession session = new WorkoutSession(owner, null, "Notes");
+        session.setStartedAt(OffsetDateTime.now());
+        session = workoutSessionRepository.save(session);
+
+        ExerciseSet exerciseSet = exerciseSetRepository.save(
+                new ExerciseSet(session, exercise, 1, 8, BigDecimal.valueOf(80))
+        );
+
+        ExerciseSetUpdateRequest request =
+                new ExerciseSetUpdateRequest(2, 12, BigDecimal.valueOf(100));
+
+        UUID sessionId = session.getId();
+        UUID setId = exerciseSet.getId();
+
+        assertThrows(
+                EntityNotFoundException.class,
+                () -> exerciseSetService.updateExerciseSet(setId, sessionId, request, anotherUser)
+        );
+
+        ExerciseSet unchanged = exerciseSetRepository.findById(setId).orElseThrow();
+
+        assertAll(
+                () -> assertEquals(1, unchanged.getSetNumber()),
+                () -> assertEquals(8, unchanged.getReps()),
+                () -> assertEquals(0, BigDecimal.valueOf(80).compareTo(unchanged.getWeight()))
+        );
+    }
+
+    @Test
+    void shouldNotUpdateExerciseSetWhenWorkoutSessionIsFinished() {
+        User user = userRepository.save(
+                new User("User", "User", "finished-" + UUID.randomUUID() + "@example.com", "hashed-password")
+        );
+
+        Exercise exercise = exerciseRepository.save(
+                new Exercise("Exercise", "Description", "Muscle", "Equipment", user)
+        );
+
+        WorkoutSession session = new WorkoutSession(user, null, "Notes");
+        session.setStartedAt(OffsetDateTime.now().minusHours(2));
+        session.setFinishedAt(OffsetDateTime.now());
+        session = workoutSessionRepository.save(session);
+
+        ExerciseSet exerciseSet = exerciseSetRepository.save(
+                new ExerciseSet(session, exercise, 1, 8, BigDecimal.valueOf(80))
+        );
+
+        ExerciseSetUpdateRequest request =
+                new ExerciseSetUpdateRequest(2, 12, BigDecimal.valueOf(100));
+
+        UUID sessionId = session.getId();
+        UUID setId = exerciseSet.getId();
+
+        assertThrows(
+                WorkoutSessionIsAlreadyFinishedException.class,
+                () -> exerciseSetService.updateExerciseSet(setId, sessionId, request, user)
+        );
+
+        ExerciseSet unchanged = exerciseSetRepository.findById(setId).orElseThrow();
+
+        assertAll(
+                () -> assertEquals(1, unchanged.getSetNumber()),
+                () -> assertEquals(8, unchanged.getReps()),
+                () -> assertEquals(0, BigDecimal.valueOf(80).compareTo(unchanged.getWeight()))
+        );
+    }
+
+    @Test
+    void shouldNotUpdateExerciseSetWhenSetNumberAlreadyExists() {
+        User user = userRepository.save(
+                new User("User", "User", "duplicate-" + UUID.randomUUID() + "@example.com", "hashed-password")
+        );
+
+        Exercise exercise = exerciseRepository.save(
+                new Exercise("Exercise", "Description", "Muscle", "Equipment", user)
+        );
+
+        WorkoutSession session = new WorkoutSession(user, null, "Notes");
+        session.setStartedAt(OffsetDateTime.now());
+        session = workoutSessionRepository.save(session);
+
+        ExerciseSet firstSet = exerciseSetRepository.save(
+                new ExerciseSet(session, exercise, 1, 8, BigDecimal.valueOf(80))
+        );
+
+        ExerciseSet secondSet = exerciseSetRepository.save(
+                new ExerciseSet(session, exercise, 2, 10, BigDecimal.valueOf(85))
+        );
+
+        ExerciseSetUpdateRequest request =
+                new ExerciseSetUpdateRequest(1, 12, BigDecimal.valueOf(100));
+
+        UUID sessionId = session.getId();
+        UUID setId = secondSet.getId();
+
+        assertThrows(
+                ExerciseSetAlreadyExistsException.class,
+                () -> exerciseSetService.updateExerciseSet(setId, sessionId, request, user)
+        );
+
+        ExerciseSet unchanged = exerciseSetRepository.findById(setId).orElseThrow();
+
+        assertAll(
+                () -> assertEquals(2, unchanged.getSetNumber()),
+                () -> assertEquals(10, unchanged.getReps()),
+                () -> assertEquals(0, BigDecimal.valueOf(85).compareTo(unchanged.getWeight()))
+        );
+    }
+
+    @Test
+    void shouldDeleteExerciseSet() {
+        User user = userRepository.save(new User(
+                "User", "User", "user-" + UUID.randomUUID() + "@example.com", "hashed-password"
+        ));
+
+        WorkoutSession session = new WorkoutSession(user, null, "Notes");
+        session.setStartedAt(OffsetDateTime.now());
+        WorkoutSession savedSession = workoutSessionRepository.save(session);
+
+        Exercise exercise = exerciseRepository.save(
+                new Exercise("Exercise", "Description", "Muscle", "Equipment", user)
+        );
+
+        ExerciseSet exerciseSet = exerciseSetRepository.save(
+                new ExerciseSet(savedSession, exercise, 1, 12, BigDecimal.valueOf(82.5))
+        );
+
+        UUID setId = exerciseSet.getId();
+
+        exerciseSetService.deleteExerciseSet(setId, savedSession.getId(), user);
+
+        assertTrue(exerciseSetRepository.findById(setId).isEmpty());
+    }
+
+    @Test
+    void shouldNotDeleteNonExistingExerciseSet() {
+        User user = userRepository.save(new User(
+                "User", "User", "user-" + UUID.randomUUID() + "@example.com", "hashed-password"
+        ));
+
+        UUID sessionId = UUID.randomUUID();
+        UUID setId = UUID.randomUUID();
+
+        assertThrows(
+                EntityNotFoundException.class,
+                () -> exerciseSetService.deleteExerciseSet(setId, sessionId, user)
+        );
+
+        assertTrue(exerciseSetRepository.findById(setId).isEmpty());
+    }
+
+    @Test
+    void shouldNotDeleteExerciseSetOwnedByAnotherUser() {
+        User owner = userRepository.save(new User(
+                "Owner", "Owner", "owner-" + UUID.randomUUID() + "@example.com", "hashed-password"
+        ));
+        User anotherUser = userRepository.save(new User(
+                "Another", "User", "another-" + UUID.randomUUID() + "@example.com", "hashed-password"
+        ));
+
+        WorkoutSession session = new WorkoutSession(owner, null, "Notes");
+        session.setStartedAt(OffsetDateTime.now());
+        WorkoutSession savedSession = workoutSessionRepository.save(session);
+
+        Exercise exercise = exerciseRepository.save(
+                new Exercise("Exercise", "Description", "Muscle", "Equipment", owner)
+        );
+
+        ExerciseSet exerciseSet = exerciseSetRepository.save(
+                new ExerciseSet(savedSession, exercise, 1, 12, BigDecimal.valueOf(82.5))
+        );
+
+        UUID setId = exerciseSet.getId();
+
+        assertThrows(
+                EntityNotFoundException.class,
+                () -> exerciseSetService.deleteExerciseSet(setId, savedSession.getId(), anotherUser)
+        );
+
+        assertTrue(exerciseSetRepository.findById(setId).isPresent());
     }
 }
