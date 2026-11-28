@@ -1,7 +1,6 @@
-package org.dewqryp.fittrackbackend.bodymeasurement.integration;
+package org.dewqryp.fittrackbackend.bodymeasurement.repository;
 
 import org.dewqryp.fittrackbackend.bodymeasurement.entity.BodyMeasurement;
-import org.dewqryp.fittrackbackend.bodymeasurement.repository.BodyMeasurementRepository;
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;

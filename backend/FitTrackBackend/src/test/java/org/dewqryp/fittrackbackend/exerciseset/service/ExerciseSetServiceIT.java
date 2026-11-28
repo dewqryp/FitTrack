@@ -460,4 +460,38 @@ public class ExerciseSetServiceIT {
 
         assertTrue(exerciseSetRepository.findById(setId).isPresent());
     }
+
+    @Test
+    void shouldNotDeleteExerciseSetWhenWorkoutSessionIsFinished() {
+        User user = userRepository.save(new User(
+                "User", "User",
+                "user-" + UUID.randomUUID() + "@example.com",
+                "hashed-password"
+        ));
+
+        WorkoutSession session = new WorkoutSession(user, null, "Notes");
+        session.setStartedAt(OffsetDateTime.now());
+        session.setFinishedAt(OffsetDateTime.now());
+
+        WorkoutSession savedSession = workoutSessionRepository.save(session);
+
+        Exercise exercise = exerciseRepository.save(
+                new Exercise("Exercise", "Description", "Muscle", "Equipment", user)
+        );
+
+        ExerciseSet exerciseSet = exerciseSetRepository.save(
+                new ExerciseSet(savedSession, exercise, 1, 12, BigDecimal.valueOf(82.5))
+        );
+
+        UUID setId = exerciseSet.getId();
+
+        assertThrows(
+                WorkoutSessionIsAlreadyFinishedException.class,
+                () -> exerciseSetService.deleteExerciseSet(
+                        setId, savedSession.getId(), user
+                )
+        );
+
+        assertTrue(exerciseSetRepository.findById(setId).isPresent());
+    }
 }
