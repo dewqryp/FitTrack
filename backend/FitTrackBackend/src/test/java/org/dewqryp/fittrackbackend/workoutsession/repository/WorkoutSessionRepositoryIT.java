@@ -1,9 +1,8 @@
-package org.dewqryp.fittrackbackend.workoutsession.integration;
+package org.dewqryp.fittrackbackend.workoutsession.repository;
 
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.user.repository.UserRepository;
 import org.dewqryp.fittrackbackend.workoutsession.entity.WorkoutSession;
-import org.dewqryp.fittrackbackend.workoutsession.repository.WorkoutSessionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
