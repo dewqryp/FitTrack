@@ -118,5 +118,59 @@ public class ExerciseSetRepositoryIT {
         );
 
     }
+    @Test
+    void shouldCalculateTotalVolumeForWorkoutSession() {
+        User user = userRepository.save(new User("User", "User", "user-" + UUID.randomUUID() + "@example.com", "hashed-password"));
 
+        WorkoutSession session = new WorkoutSession(user, null, "Volume test");
+        session.setStartedAt(OffsetDateTime.now());
+        WorkoutSession savedSession = workoutSessionRepository.save(session);
+
+        Exercise exercise = exerciseRepository.save(new Exercise("Bench Press", "Description", "Chest", "Barbell", user));
+
+        exerciseSetRepository.saveAll(List.of(new ExerciseSet(savedSession, exercise, 1, 12, BigDecimal.valueOf(80)), new ExerciseSet(savedSession, exercise, 2, 10, BigDecimal.valueOf(80)), new ExerciseSet(savedSession, exercise, 3, 8, BigDecimal.valueOf(85))));
+
+        exerciseSetRepository.flush();
+
+        BigDecimal totalVolume = exerciseSetRepository.calculateTotalVolume(savedSession.getId(), user.getId());
+
+        assertEquals(0, BigDecimal.valueOf(2440).compareTo(totalVolume));
+    }
+
+    @Test
+    void shouldReturnZeroWhenWorkoutSessionHasNoExerciseSets() {
+        User user = userRepository.save(new User("User", "User", "user-" + UUID.randomUUID() + "@example.com", "hashed-password"));
+
+
+        WorkoutSession session = new WorkoutSession(user, null, "Empty workout");
+        session.setStartedAt(OffsetDateTime.now());
+
+        WorkoutSession savedSession = workoutSessionRepository.save(session);
+
+        BigDecimal totalVolume = exerciseSetRepository.calculateTotalVolume(savedSession.getId(), user.getId());
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(totalVolume));
+    }
+
+    @Test
+    void shouldReturnZeroWhenCalculatingAnotherUsersWorkoutVolume() {
+        User owner = userRepository.save(new User("Owner", "User", "owner-" + UUID.randomUUID() + "@example.com", "hashed-password"));
+
+        User anotherUser = userRepository.save(new User("Another", "User", "another-" + UUID.randomUUID() + "@example.com", "hashed-password"));
+
+        WorkoutSession session = new WorkoutSession(owner, null, "Owner workout");
+        session.setStartedAt(OffsetDateTime.now());
+
+        WorkoutSession savedSession = workoutSessionRepository.save(session);
+
+        Exercise exercise = exerciseRepository.save(new Exercise("Bench Press", "Description", "Chest", "Barbell", owner));
+
+        exerciseSetRepository.save(new ExerciseSet(savedSession, exercise, 1, 12, BigDecimal.valueOf(80)));
+
+        exerciseSetRepository.flush();
+
+        BigDecimal totalVolume = exerciseSetRepository.calculateTotalVolume(savedSession.getId(), anotherUser.getId());
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(totalVolume));
+    }
 }
