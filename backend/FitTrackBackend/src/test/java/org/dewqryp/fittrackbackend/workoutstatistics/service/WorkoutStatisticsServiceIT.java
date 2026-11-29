@@ -5,6 +5,7 @@ import org.dewqryp.fittrackbackend.exercise.entity.Exercise;
 import org.dewqryp.fittrackbackend.exercise.repository.ExerciseRepository;
 import org.dewqryp.fittrackbackend.exerciseset.entity.ExerciseSet;
 import org.dewqryp.fittrackbackend.exerciseset.repository.ExerciseSetRepository;
+import org.dewqryp.fittrackbackend.statistics.dto.WorkoutVolumeResponse;
 import org.dewqryp.fittrackbackend.statistics.service.WorkoutStatisticsService;
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.user.repository.UserRepository;
@@ -75,9 +76,9 @@ public class WorkoutStatisticsServiceIT {
 
         exerciseSetRepository.flush();
 
-        BigDecimal volume = workoutStatisticsService.getWorkoutVolume(savedSession.getId(), user);
+        WorkoutVolumeResponse volume = workoutStatisticsService.getWorkoutVolume(savedSession.getId(), user);
 
-        assertEquals(0, BigDecimal.valueOf(2440).compareTo(volume));
+        assertEquals(0, BigDecimal.valueOf(2440).compareTo(volume.totalVolume()));
     }
 
     @Test
@@ -89,9 +90,9 @@ public class WorkoutStatisticsServiceIT {
 
         WorkoutSession savedSession = workoutSessionRepository.save(session);
 
-        BigDecimal volume = workoutStatisticsService.getWorkoutVolume(savedSession.getId(), user);
+        WorkoutVolumeResponse volume = workoutStatisticsService.getWorkoutVolume(savedSession.getId(), user);
 
-        assertEquals(0, BigDecimal.ZERO.compareTo(volume));
+        assertEquals(0, BigDecimal.ZERO.compareTo(volume.totalVolume()));
     }
 
     @Test

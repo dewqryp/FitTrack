@@ -2,6 +2,7 @@ package org.dewqryp.fittrackbackend.statistics.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.dewqryp.fittrackbackend.exerciseset.repository.ExerciseSetRepository;
+import org.dewqryp.fittrackbackend.statistics.dto.WorkoutVolumeResponse;
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.workoutsession.entity.WorkoutSession;
 import org.dewqryp.fittrackbackend.workoutsession.repository.WorkoutSessionRepository;
@@ -21,8 +22,11 @@ public class WorkoutStatisticsService {
         this.workoutSessionRepository = workoutSessionRepository;
     }
     @Transactional(readOnly = true)
-    public BigDecimal getWorkoutVolume(UUID sessionId, User currentUser) {
+    public WorkoutVolumeResponse getWorkoutVolume(UUID sessionId, User currentUser) {
         workoutSessionRepository.findByIdAndUser_Id(sessionId, currentUser.getId()).orElseThrow(EntityNotFoundException::new);
-        return exerciseSetRepository.calculateTotalVolume(sessionId, currentUser.getId());
+        return toResponse(sessionId, exerciseSetRepository.calculateTotalVolume(sessionId, currentUser.getId()));
+    }
+    private WorkoutVolumeResponse toResponse(UUID sessionId, BigDecimal volume) {
+        return new WorkoutVolumeResponse(sessionId, volume);
     }
 }

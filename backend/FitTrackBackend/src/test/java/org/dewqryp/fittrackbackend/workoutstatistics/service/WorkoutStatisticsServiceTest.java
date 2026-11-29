@@ -2,6 +2,7 @@ package org.dewqryp.fittrackbackend.workoutstatistics.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.dewqryp.fittrackbackend.exerciseset.repository.ExerciseSetRepository;
+import org.dewqryp.fittrackbackend.statistics.dto.WorkoutVolumeResponse;
 import org.dewqryp.fittrackbackend.statistics.service.WorkoutStatisticsService;
 import org.dewqryp.fittrackbackend.user.entity.User;
 import org.dewqryp.fittrackbackend.workoutsession.entity.WorkoutSession;
@@ -40,8 +41,8 @@ public class WorkoutStatisticsServiceTest {
         workoutSession.setId(sessionId);
         when(workoutSessionRepository.findByIdAndUser_Id(sessionId, userId)).thenReturn(Optional.of(workoutSession));
         when(exerciseSetRepository.calculateTotalVolume(sessionId, userId)).thenReturn(BigDecimal.valueOf(2440));
-        BigDecimal volume = workoutStatisticsService.getWorkoutVolume(sessionId, user);
-        assertEquals(0, volume.compareTo(BigDecimal.valueOf(2440)));
+        WorkoutVolumeResponse response = workoutStatisticsService.getWorkoutVolume(sessionId, user);
+        assertEquals(0, response.totalVolume().compareTo(BigDecimal.valueOf(2440)));
         verify(workoutSessionRepository)
                 .findByIdAndUser_Id(sessionId, userId);
 
@@ -63,9 +64,9 @@ public class WorkoutStatisticsServiceTest {
 
         when(exerciseSetRepository.calculateTotalVolume(sessionId, userId)).thenReturn(BigDecimal.ZERO);
 
-        BigDecimal volume = workoutStatisticsService.getWorkoutVolume(sessionId, user);
+        WorkoutVolumeResponse volume = workoutStatisticsService.getWorkoutVolume(sessionId, user);
 
-        assertEquals(0, volume.compareTo(BigDecimal.ZERO));
+        assertEquals(0, volume.totalVolume().compareTo(BigDecimal.ZERO));
 
         verify(workoutSessionRepository).findByIdAndUser_Id(sessionId, userId);
         verify(exerciseSetRepository).calculateTotalVolume(sessionId, userId);
