@@ -665,3 +665,142 @@
     font-size: 10px;
   }
 }
+
+.workouts-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.workouts-header h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+
+.workouts-header > div > p:last-child {
+  color: #888;
+  margin: 0;
+}
+
+.workout-form-card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.workout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 600px;
+  margin-top: 20px;
+}
+
+.workout-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 8px;
+}
+
+.workout-form input,
+.workout-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font: inherit;
+  resize: vertical;
+}
+
+.workout-form input:focus,
+.workout-form textarea:focus {
+  outline: none;
+  border-color: #6758e8;
+}
+
+.workout-form button {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.workout-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.workout-message {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+.workout-message.error {
+  color: #d14343;
+}
+
+.workout-message.success {
+  color: #218653;
+}
+
+.plan-created {
+  display: block;
+  margin-top: 16px;
+  color: #999;
+  font-size: 12px;
+}
+
+.edit-workout-form {
+  margin-top: 0;
+  width: 100%;
+}
+
+.edit-workout-form h3 {
+  margin: 0 0 8px;
+}
+
+.plan-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.plan-action {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: 0.2s ease;
+}
+
+.plan-action.edit,
+.plan-action.save {
+  background: #6758e8;
+  color: #fff;
+}
+
+.plan-action.edit:hover,
+.plan-action.save:hover {
+  background: #5545d0;
+}
+
+.plan-action.delete {
+  background: #fff;
+  color: #d14343;
+  border-color: #f0d1d1;
+}
+
+.plan-action.delete:hover {
+  background: #fff1f1;
+}
+
+.plan-action.cancel {
+  background: #f1f1f1;
+  color: #444;
+}
+
+.plan-action.cancel:hover {
+  background: #e5e5e5;
+}

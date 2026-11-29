@@ -7,7 +7,7 @@ import './App.css'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
-
+import WorkoutsPage from './pages/WorkoutsPage'
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div>
@@ -30,10 +30,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route
-                path="/workouts"
-                element={<PlaceholderPage title="Workouts" />}
-              />
+              <Route path="/workouts" element={<WorkoutsPage />} />
               <Route
                 path="/exercises"
                 element={<PlaceholderPage title="Exercises" />}
