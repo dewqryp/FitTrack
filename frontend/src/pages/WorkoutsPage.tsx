@@ -1,4 +1,4 @@
-
+import { useNavigate } from 'react-router-dom'
 import { useEffect, useState, type FormEvent } from 'react'
 import api from '../services/api'
 import type { WorkoutPlan, WorkoutPlanRequest } from '../types/workout'
@@ -14,6 +14,8 @@ export default function WorkoutsPage() {
   const [editDescription, setEditDescription] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  const navigate = useNavigate()
 
   const loadPlans = async () => {
     try {
@@ -256,6 +258,13 @@ export default function WorkoutsPage() {
                         onClick={() => startEditing(plan)}
                       >
                         Edit
+                      </button>
+                      <button
+                        className="plan-action edit"
+                        type="button"
+                        onClick={() => navigate(`/workouts/${plan.id}`)}
+                      >
+                        Manage exercises
                       </button>
                       <button
                         className="plan-action delete"

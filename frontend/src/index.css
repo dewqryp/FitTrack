@@ -33,3 +33,46 @@ a {
   color: #a3e635;
   text-decoration: none;
 }
+/* Dark pink theme */
+:root {
+  color-scheme: dark;
+  --bg-main: #171318;
+  --bg-card: #241c24;
+  --bg-secondary: #30232e;
+  --pink: #d979a0;
+  --pink-hover: #e58bb0;
+  --pink-border: #a94f76;
+  --text-main: #fff0f5;
+  --text-secondary: #d5bdc9;
+  --text-muted: #b49eaa;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+
+input,
+textarea,
+select {
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  border: 1px solid #59404f;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+button {
+  color: #fff0f5;
+}
+
+a {
+  color: var(--pink);
+}
+
+a:hover {
+  color: var(--pink-hover);
+}

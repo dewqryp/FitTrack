@@ -8,6 +8,9 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
 import WorkoutsPage from './pages/WorkoutsPage'
+import ExercisesPage from './pages/ExercisesPage'
+import WorkoutPlanExercisesPage from './pages/WorkoutPlanExercisesPage'
+import WorkoutSessionPage from './pages/WorkoutSessionPage'
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div>
@@ -31,10 +34,9 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/workouts" element={<WorkoutsPage />} />
-              <Route
-                path="/exercises"
-                element={<PlaceholderPage title="Exercises" />}
-              />
+              <Route path="/workout-sessions/:sessionId" element={<WorkoutSessionPage />}/>
+              <Route path="/workouts/:planId"element={<WorkoutPlanExercisesPage />}/>
+              <Route path="/exercises" element={<ExercisesPage />} />
               <Route
                 path="/statistics"
                 element={<PlaceholderPage title="Statistics" />}
