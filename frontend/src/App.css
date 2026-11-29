@@ -1267,3 +1267,436 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-field label {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.profile-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.profile-edit-button,
+.profile-actions button {
+  background: var(--pink);
+  color: #21151d;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-edit-button {
+  margin-top: 24px;
+}
+
+.profile-edit-button:hover,
+.profile-actions button:hover {
+  background: var(--pink-hover);
+}
+
+.profile-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-actions .profile-cancel-button {
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  border: 1px solid var(--pink-border);
+}
+.profile-edit-button,
+.profile-edit-actions button {
+  background: var(--pink);
+  color: #1b1118;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 24px;
+}
+
+.profile-edit-button:hover,
+.profile-edit-actions button:hover {
+  background: var(--pink-hover);
+}
+
+.profile-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 28px;
+  max-width: 500px;
+}
+
+.profile-edit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.profile-edit-form input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  border: 1px solid #59404f;
+}
+
+.profile-edit-form input:focus {
+  outline: none;
+  border-color: var(--pink);
+}
+
+.profile-edit-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-edit-actions button {
+  margin-top: 4px;
+}
+
+.profile-edit-actions .profile-cancel-button {
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  border: 1px solid #59404f;
+}
+
+.profile-edit-actions .profile-cancel-button:hover {
+  border-color: var(--pink);
+}
+/* =========================
+   FINAL RESPONSIVE OVERRIDES
+========================= */
+
+/* Consistent theme */
+:root {
+  color-scheme: dark;
+  --bg-main: #171318;
+  --bg-card: #241c24;
+  --bg-secondary: #30232e;
+  --pink: #d979a0;
+  --pink-hover: #e58bb0;
+  --pink-border: #a94f76;
+  --text-main: #fff0f5;
+  --text-secondary: #d5bdc9;
+  --text-muted: #b49eaa;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+
+/* Authentication */
+.auth-page {
+  background: radial-gradient(circle at top, #382431, #171318 60%);
+}
+
+.auth-card {
+  background: var(--bg-card);
+  border-color: #59404f;
+}
+
+.auth-card h1,
+.loading {
+  color: var(--pink);
+}
+
+.auth-card input {
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  border-color: #59404f;
+}
+
+.auth-card input:focus {
+  border-color: var(--pink);
+}
+
+.auth-card button {
+  background: var(--pink);
+  color: #21151d;
+}
+
+/* Layout */
+.app-layout {
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+
+.sidebar {
+  background: #211821;
+  border-color: #49303e;
+}
+
+.logo-icon,
+.user-avatar {
+  background: var(--pink);
+  color: #21151d;
+}
+
+.nav-link.active {
+  background: #49303e;
+  color: #f5a9c8;
+}
+
+.topbar {
+  border-color: #49303e;
+}
+
+.topbar-status,
+.dashboard-eyebrow,
+.eyebrow {
+  color: var(--pink);
+}
+
+/* Cards and forms */
+.auth-card,
+.dashboard-card,
+.stat-card,
+.plan-card,
+.workout-list,
+.dashboard-empty,
+.workout-form-card,
+.exercise-card,
+.profile-card,
+.statistics-session {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: #59404f;
+}
+
+.workout-form label,
+.profile-edit-form label {
+  color: var(--text-secondary);
+}
+
+.workout-form input,
+.workout-form textarea,
+.profile-edit-form input {
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  border-color: #59404f;
+}
+
+.exercise-muscle {
+  background: #49303e;
+  color: #f5a9c8;
+}
+
+.exercise-equipment {
+  border-color: #59404f;
+}
+
+.exercise-equipment span,
+.exercise-equipment strong {
+  color: var(--text-secondary);
+}
+
+/* Buttons */
+button,
+.dashboard-primary-button,
+.plan-action.edit,
+.plan-action.save {
+  background: var(--pink);
+  color: #21151d;
+}
+
+button:hover,
+.dashboard-primary-button:hover,
+.plan-action.edit:hover,
+.plan-action.save:hover {
+  background: var(--pink-hover);
+  color: #21151d;
+}
+
+.plan-action.delete {
+  background: #49303e;
+  color: #ff9aab;
+  border-color: #70465c;
+}
+
+.plan-action.cancel {
+  background: var(--bg-secondary);
+  color: var(--text-main);
+}
+
+/* Feedback */
+.workout-message.error,
+.form-error {
+  color: #ff8e9e;
+}
+
+.workout-message.success,
+.success-message {
+  color: #f5a9c8;
+}
+
+/* Mobile and tablet */
+@media (max-width: 900px) {
+  .sidebar {
+    width: 76px;
+    min-width: 76px;
+    padding: 20px 10px;
+  }
+
+  .sidebar-logo {
+    justify-content: center;
+    font-size: 0;
+    margin-bottom: 35px;
+  }
+
+  .nav-heading {
+    display: none;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding: 13px 5px;
+    font-size: 0;
+  }
+
+  .nav-icon {
+    font-size: 20px;
+  }
+
+  .user-info,
+  .sidebar .logout-button {
+    display: none;
+  }
+
+  .sidebar-user {
+    justify-content: center;
+  }
+
+  .page-content {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border-right: none;
+    border-bottom: 1px solid #49303e;
+  }
+
+  .sidebar-logo {
+    display: none;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 4px;
+  }
+
+  .nav-link {
+    flex: 1;
+    padding: 12px 4px;
+  }
+
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+
+  .topbar {
+    height: 55px;
+    padding: 0 16px;
+  }
+
+  .page-content {
+    padding: 20px 14px;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+  }
+
+  .profile-card {
+    padding: 20px;
+  }
+
+  .statistics-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .statistics-session {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .statistics-session-result {
+    align-items: flex-start;
+  }
+
+  .profile-edit-actions {
+    flex-direction: column;
+  }
+
+  .profile-edit-actions button {
+    width: 100%;
+  }
+}
+
+/* Avoid horizontal overflow */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+img,
+input,
+textarea,
+select {
+  max-width: 100%;
+}

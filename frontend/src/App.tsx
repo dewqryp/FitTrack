@@ -13,16 +13,6 @@ import WorkoutPlanExercisesPage from './pages/WorkoutPlanExercisesPage'
 import WorkoutSessionPage from './pages/WorkoutSessionPage'
 import StatisticsPage from './pages/StatisticsPage'
 import ProfilePage from './pages/ProfilePage'
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div>
-      <h1>{title}</h1>
-      <p className="page-description">
-        This section is under development.
-      </p>
-    </div>
-  )
-}
 
 function App() {
   return (
