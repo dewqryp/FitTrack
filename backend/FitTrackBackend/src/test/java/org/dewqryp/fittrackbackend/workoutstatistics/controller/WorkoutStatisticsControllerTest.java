@@ -3,6 +3,7 @@ package org.dewqryp.fittrackbackend.workoutstatistics.controller;
 import jakarta.persistence.EntityNotFoundException;
 import org.dewqryp.fittrackbackend.auth.jwt.JwtService;
 import org.dewqryp.fittrackbackend.statistics.controller.WorkoutStatisticsController;
+import org.dewqryp.fittrackbackend.statistics.dto.ExerciseWeightProgressionResponse;
 import org.dewqryp.fittrackbackend.statistics.dto.WorkoutVolumeResponse;
 import org.dewqryp.fittrackbackend.statistics.service.WorkoutStatisticsService;
 import org.dewqryp.fittrackbackend.user.entity.User;
@@ -19,6 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -70,6 +72,51 @@ public class WorkoutStatisticsControllerTest {
         mockMvc.perform(get("/api/v1/statistics/workout-sessions/{sessionId}/volume", sessionId).with(authentication(new UsernamePasswordAuthenticationToken(user, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))))))
                 .andExpect(status().isNotFound());
         verify(workoutStatisticsService, times(1)).getWorkoutVolume(eq(sessionId), any(User.class));
+    }
+
+    @Test
+    void shouldReturnWeightProgression() throws Exception {
+        User user = createUser();
+        UUID firstSessionId = UUID.randomUUID();
+        UUID secondSessionId = UUID.randomUUID();
+        UUID thirdSessionId = UUID.randomUUID();
+        UUID exerciseId = UUID.randomUUID();
+        when(workoutStatisticsService.getExerciseWeightProgression(eq(exerciseId), any(User.class))).thenReturn(List.of(
+                new ExerciseWeightProgressionResponse(firstSessionId, OffsetDateTime.now().minusDays(1), BigDecimal.valueOf(100)),
+                new ExerciseWeightProgressionResponse(secondSessionId, OffsetDateTime.now().minusDays(1), BigDecimal.valueOf(120)),
+                new ExerciseWeightProgressionResponse(thirdSessionId, OffsetDateTime.now().minusDays(1), BigDecimal.valueOf(140))));
+        mockMvc.perform(get("/api/v1/statistics/exercises/{exerciseId}/weight-progression", exerciseId).with(authentication(new UsernamePasswordAuthenticationToken(user, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size()").value(3))
+                .andExpect(jsonPath("$[0].sessionId").value(firstSessionId.toString()))
+        .andExpect(jsonPath("$[1].sessionId").value(secondSessionId.toString()))
+        .andExpect(jsonPath("$[2].sessionId").value(thirdSessionId.toString()));
+        verify(workoutStatisticsService, times(1)).getExerciseWeightProgression(eq(exerciseId), any(User.class));
+
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenProgressionDoesNotExist() throws Exception {
+        User user = createUser();
+        UUID exerciseId = UUID.randomUUID();
+        when(workoutStatisticsService.getExerciseWeightProgression(eq(exerciseId), any(User.class))).thenReturn(List.of());
+        mockMvc.perform(get("/api/v1/statistics/exercises/{exerciseId}/weight-progression", exerciseId).with(authentication(new UsernamePasswordAuthenticationToken(user, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        verify(workoutStatisticsService, times(1)).getExerciseWeightProgression(eq(exerciseId), any(User.class));
+    }
+
+    @Test
+    void shouldReturn404WhenExerciseDoesNotExist() throws Exception {
+        User user = createUser();
+        UUID exerciseId = UUID.randomUUID();
+
+        doThrow(new EntityNotFoundException("Exercise not found")).when(workoutStatisticsService).getExerciseWeightProgression(eq(exerciseId), any(User.class));
+
+        mockMvc.perform(get("/api/v1/statistics/exercises/{exerciseId}/weight-progression", exerciseId).with(authentication(new UsernamePasswordAuthenticationToken(user, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))))))
+                .andExpect(status().isNotFound());
+
+        verify(workoutStatisticsService, times(1)).getExerciseWeightProgression(eq(exerciseId), any(User.class));
     }
 
 }
