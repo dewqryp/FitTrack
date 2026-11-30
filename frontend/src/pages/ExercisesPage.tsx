@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import api from '../services/api'
 import type { Exercise } from '../types/exercise'
 
@@ -7,6 +7,8 @@ export default function ExercisesPage() {
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [selectedMuscle, setSelectedMuscle] = useState('')
 
   useEffect(() => {
     const loadExercises = async () => {
@@ -23,6 +25,33 @@ export default function ExercisesPage() {
     void loadExercises()
   }, [])
 
+  const muscleGroups = useMemo(
+    () => [...new Set(exercises.map((exercise) => exercise.muscleGroup))]
+      .sort((a, b) => a.localeCompare(b)),
+    [exercises],
+  )
+
+  const filteredExercises = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase()
+
+    return exercises.filter((exercise) => {
+      const matchesSearch =
+        exercise.name.toLowerCase().includes(normalizedSearch) ||
+        exercise.description.toLowerCase().includes(normalizedSearch) ||
+        (exercise.equipment ?? '').toLowerCase().includes(normalizedSearch)
+
+      const matchesMuscle =
+        !selectedMuscle || exercise.muscleGroup === selectedMuscle
+
+      return matchesSearch && matchesMuscle
+    })
+  }, [exercises, search, selectedMuscle])
+
+  const resetFilters = () => {
+    setSearch('')
+    setSelectedMuscle('')
+  }
+
   return (
     <div className="exercises-page">
       <section className="workouts-header">
@@ -37,9 +66,48 @@ export default function ExercisesPage() {
         <div className="section-heading">
           <div>
             <h2>Exercise library</h2>
-            <p>{exercises.length} exercises available</p>
+            <p>
+              {isLoading
+                ? 'Loading exercises...'
+                : `${filteredExercises.length} of ${exercises.length} exercises`}
+            </p>
           </div>
         </div>
+
+        {!isLoading && !error && exercises.length > 0 && (
+          <div className="exercise-filters">
+            <input
+              type="text"
+              placeholder="Search exercises..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="exercise-search"
+            />
+
+            <select
+              value={selectedMuscle}
+              onChange={(event) => setSelectedMuscle(event.target.value)}
+              className="exercise-select"
+            >
+              <option value="">All muscle groups</option>
+              {muscleGroups.map((muscle) => (
+                <option key={muscle} value={muscle}>
+                  {muscle}
+                </option>
+              ))}
+            </select>
+
+            {(search || selectedMuscle) && (
+              <button
+                type="button"
+                className="filter-reset"
+                onClick={resetFilters}
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+        )}
 
         {isLoading ? (
           <div className="dashboard-loading">Loading exercises...</div>
@@ -50,9 +118,21 @@ export default function ExercisesPage() {
             <h3>No exercises available</h3>
             <p>The exercise library is currently empty.</p>
           </div>
+        ) : filteredExercises.length === 0 ? (
+          <div className="dashboard-empty">
+            <h3>No exercises found</h3>
+            <p>Try changing your search or muscle group filter.</p>
+            <button
+              type="button"
+              className="filter-reset"
+              onClick={resetFilters}
+            >
+              Reset filters
+            </button>
+          </div>
         ) : (
           <div className="exercises-grid">
-            {exercises.map((exercise) => (
+            {filteredExercises.map((exercise) => (
               <article className="exercise-card" key={exercise.id}>
                 <div className="exercise-card-top">
                   <span className="exercise-muscle">
@@ -66,7 +146,9 @@ export default function ExercisesPage() {
 
                 <div className="exercise-equipment">
                   <span>Equipment</span>
-                  <strong>{exercise.equipment || 'No equipment specified'}</strong>
+                  <strong>
+                    {exercise.equipment || 'No equipment specified'}
+                  </strong>
                 </div>
               </article>
             ))}
