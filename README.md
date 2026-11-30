@@ -1,308 +1,162 @@
-# FitTrack 💪
+# FitTrack
 
-**A Workout Management REST API built with Java 21 and Spring Boot.**
+**FitTrack** is a full-stack fitness tracking application for creating workout plans, recording training sessions, and monitoring exercise progress.
 
-FitTrack is a backend application designed to help users manage workout plans, organize exercises, and build structured training routines.
+The project is built with Java, Spring Boot, PostgreSQL, React, and TypeScript. It is also used as a practical project for developing backend engineering and test automation skills.
 
-The project focuses on secure authentication, role-based authorization, RESTful API design, and relational database management.
+## Features
 
----
-
-## 🚀 Features
-
-### Authentication & Authorization
-- User registration
+### Authentication and Profile
+- User registration and login
 - JWT-based authentication
-- Stateless authentication with Spring Security
-- Role-based access control
-- Three user roles: `USER`, `TRAINER`, `ADMIN`
+- Protected frontend routes
+- Profile management
 
-### User Management
-- User registration
-- Retrieve user profiles
-- Retrieve the currently authenticated user
-- Update user profiles
-
-### Exercise Management
-- Create exercises
-- Retrieve all exercises
-- Retrieve an exercise by ID
-- Update exercises
-- Delete exercises
-- Role-based permissions for exercise management
-
-### Workout Plan Management
-- Create workout plans
-- Retrieve personal workout plans
-- Retrieve a workout plan by ID
-- Update workout plans
-- Delete workout plans
-- Ownership-based access control
-
-### Workout Plan Exercises
+### Workout Plans
+- Create, view, update, and delete workout plans
 - Add exercises to workout plans
-- Retrieve exercises within a workout plan
-- Update exercise configuration
-- Remove exercises from workout plans
-- Configure sets, repetitions, rest time, and exercise order
+- Configure sets, reps, rest time, and exercise order
 
----
+### Exercise Library
+- Browse available exercises
+- Search exercises by name and description
+- Filter exercises by muscle group
+- View equipment information
 
-## 🛠 Tech Stack
+### Workout Sessions
+- Start a workout from a training plan
+- Record sets, repetitions, and weights
+- Edit and delete recorded sets
+- Rest timer with pause and reset
+- Finish workout sessions
 
-| Technology | Purpose |
-|---|---|
-| Java 21 | Programming language |
-| Spring Boot 4.1.2 | Backend framework |
-| Spring Security | Application security |
-| JWT (JJWT) | Authentication |
-| Spring Data JPA | Database access |
-| Hibernate | ORM |
-| PostgreSQL 16 | Relational database |
-| Flyway | Database migrations |
-| Maven | Dependency management |
-| Docker Compose | Database environment |
-| JUnit 5 | Testing |
-| MockMvc | Controller testing |
-| Testcontainers | Integration testing |
+### Statistics
+- Workout history
+- Completed workout statistics
+- Workout volume
+- Exercise weight progression chart
 
----
+### User Interface
+- React and TypeScript
+- Responsive layout
+- Dark theme with pink accents
 
-## 🏗 Project Architecture
+## Technology Stack
 
-The backend follows a layered architecture with separation of responsibilities.
+### Backend
+- Java
+- Spring Boot
+- Spring Data JPA
+- Spring Security
+- JWT
+- PostgreSQL
+- Flyway
+- Maven
+- OpenAPI / Swagger
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- React Router
+- Axios
+- CSS
+
+### Infrastructure
+- Docker
+- Docker Compose
+- Git
+
+## Project Structure
 
 ```text
 FitTrack/
-│
 ├── backend/
 │   └── FitTrackBackend/
-│       ├── src/
-│       │   ├── main/
-│       │   │   ├── java/
-│       │   │   │   └── org/dewqryp/fittrackbackend/
-│       │   │   │       ├── auth/
-│       │   │   │       ├── config/
-│       │   │   │       ├── controller/
-│       │   │   │       ├── exercise/
-│       │   │   │       ├── user/
-│       │   │   │       ├── workout/
-│       │   │   │       └── workoutplanexercises/
-│       │   │   │
-│       │   │   └── resources/
-│       │   │
-│       │   └── test/
-│       │
-│       └── pom.xml
-│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── contexts/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── types/
+│   └── package.json
 ├── docker-compose.yml
 └── README.md
 ```
 
-### Architectural Principles
-
-- Layered architecture
-- Separation of concerns
-- DTO-based request and response handling
-- Dependency Injection
-- RESTful API conventions
-- Stateless security
-- Database migrations
-
----
-
-## 🔐 Security
-
-FitTrack uses Spring Security and JWT to protect its REST API.
-
-Authentication is stateless: clients authenticate using a JWT Bearer token.
-
-Example:
-
-```http
-Authorization: Bearer <your_access_token>
-```
-
-### User Roles
-
-| Role | Description |
-|---|---|
-| USER | Standard application user |
-| TRAINER | Can manage exercises |
-| ADMIN | Administrative access |
-
-Public endpoints:
-- `POST /api/v1/users`
-- `POST /api/v1/auth/login`
-- `GET /api/v1/health`
-
-Other endpoints require authentication, with additional authorization checks where applicable.
-
----
-
-## 📡 API Overview
-
-Base URL:
-
-```text
-http://localhost:8080/api/v1
-```
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/login` | Authenticate user |
-
-### Users
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/users` | Register user |
-| GET | `/users/me` | Get current user |
-| GET | `/users/{id}` | Get user by ID |
-| PUT | `/users/{id}` | Update profile |
-
-### Exercises
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/exercises` | Get all exercises |
-| GET | `/exercises/{id}` | Get exercise |
-| POST | `/exercises` | Create exercise |
-| PUT | `/exercises/{id}` | Update exercise |
-| DELETE | `/exercises/{id}` | Delete exercise |
-
-### Workout Plans
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/workout-plans` | Create workout plan |
-| GET | `/workout-plans` | Get personal plans |
-| GET | `/workout-plans/{id}` | Get workout plan |
-| PUT | `/workout-plans/{id}` | Update workout plan |
-| DELETE | `/workout-plans/{id}` | Delete workout plan |
-
-### Workout Plan Exercises
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/workout-plans/{workoutPlanId}/exercises` | Add exercise |
-| GET | `/workout-plans/{workoutPlanId}/exercises` | Get plan exercises |
-| GET | `/workout-plans/{workoutPlanId}/exercises/{id}` | Get plan exercise |
-| PUT | `/workout-plans/{workoutPlanId}/exercises/{id}` | Update plan exercise |
-| DELETE | `/workout-plans/{workoutPlanId}/exercises/{id}` | Remove plan exercise |
-
----
-
-## ⚙️ Getting Started
+## Getting Started
 
 ### Prerequisites
 
-Make sure you have installed:
+- Java and Maven
+- Node.js and npm
+- Docker Desktop
 
-- Java 21+
-- Maven
-- Docker
-- Git
+### 1. Start Backend and Database
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/dewqryp/FitTrack.git
-cd FitTrack
-```
-
-### 2. Configure environment variables
-
-Create a `.env` file in the project root:
-
-```env
-POSTGRES_DB=fittrack
-POSTGRES_USER=fittrack
-POSTGRES_PASSWORD=fittrack
-```
-
-Configure the JWT environment variables before starting the backend:
-
-```env
-JWT_SECRET=your_base64_encoded_secret
-JWT_EXPIRATION_SECONDS=3600
-```
-
-Use a secure secret for non-development environments.
-
-### 3. Start PostgreSQL
+From the project root:
 
 ```bash
-docker compose up -d
+docker compose up --build -d
 ```
 
-PostgreSQL will be available on port `15432`.
+### 2. Start Frontend
 
-### 4. Run the backend
+Open a separate terminal:
 
 ```bash
-cd backend/FitTrackBackend
-mvn spring-boot:run
+cd frontend
+npm install
+npm run dev
 ```
 
-The API will be available at:
+### 3. Open the Application
 
-```text
-http://localhost:8080
-```
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
 
----
+## Frontend Production Build
 
-## 🧪 Testing
-
-Run the test suite:
+To verify the frontend production build:
 
 ```bash
-cd backend/FitTrackBackend
-mvn test
+cd frontend
+npm run build
 ```
 
-The project includes tests covering:
+## API Documentation
 
-- Service layer logic
-- REST controllers
-- Request validation
-- Authentication and authorization
-- Security integration
+The backend API documentation is available through Swagger UI:
 
----
+http://localhost:8080/swagger-ui/index.html
 
-## 🗺 Roadmap
+## Project Goals
 
-- [x] User registration
-- [x] JWT authentication
-- [x] Role-based authorization
-- [x] Exercise management
-- [x] Workout plan management
-- [x] Workout plan exercise management
-- [ ] Workout session tracking
-- [ ] Workout history
-- [ ] Personal progress statistics
-- [ ] Automated API testing
-- [ ] React frontend
-- [ ] CI/CD with GitHub Actions
+FitTrack is developed as a portfolio project to demonstrate practical skills in:
 
----
+- Java Backend Development
+- REST API design
+- Spring Security and JWT authentication
+- Relational database design
+- Docker-based development
+- React and TypeScript integration
+- API and UI test automation
 
-## 👨‍💻 Author
+## Current Development Status
 
-**dewqryp**
+The MVP backend and frontend functionality has been implemented.
 
-GitHub: [@dewqryp](https://github.com/dewqryp)
+The next development phase focuses on automated testing:
+
+- Unit Testing
+- Integration Testing
+- API Automation with REST Assured
+- UI Automation with Selenium
+- Allure reporting
+- CI/CD with GitHub Actions
 
 ---
 
-## 📄 License
-
-License information will be added when a project license is selected.
-
----
-
-**FitTrack — Build your routine. Track your progress. Get stronger.**
+**FitTrack — Train consistently. Track progress. Improve.**
