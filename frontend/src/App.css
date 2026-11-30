@@ -1929,3 +1929,67 @@ select {
     width: 100%;
   }
 }
+
+.rest-timer-card {
+  background: var(--bg-card);
+  border: 1px solid var(--pink-border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.rest-timer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rest-timer-heading h2 {
+  margin: 4px 0 0;
+  color: var(--text-main);
+}
+
+.rest-timer-status {
+  color: var(--pink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rest-timer-display {
+  text-align: center;
+  font-size: clamp(48px, 10vw, 76px);
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--pink);
+  font-variant-numeric: tabular-nums;
+  padding: 24px 0;
+}
+
+.rest-timer-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rest-timer-controls .exercise-select {
+  min-width: 150px;
+}
+
+@media (max-width: 600px) {
+  .rest-timer-card {
+    padding: 18px;
+  }
+
+  .rest-timer-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rest-timer-controls button,
+  .rest-timer-controls select {
+    width: 100%;
+  }
+}

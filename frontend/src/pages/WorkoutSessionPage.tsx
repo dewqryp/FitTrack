@@ -1,3 +1,4 @@
+
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../services/api'
@@ -18,6 +19,14 @@ interface WorkoutSession {
   notes: string | null
 }
 
+const REST_OPTIONS = [
+  { label: '30 seconds', value: 30 },
+  { label: '1 minute', value: 60 },
+  { label: '90 seconds', value: 90 },
+  { label: '2 minutes', value: 120 },
+  { label: '3 minutes', value: 180 },
+]
+
 export default function WorkoutSessionPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const navigate = useNavigate()
@@ -35,6 +44,10 @@ export default function WorkoutSessionPage() {
 
   const [newReps, setNewReps] = useState<Record<string, number>>({})
   const [newWeights, setNewWeights] = useState<Record<string, number>>({})
+
+  const [restDuration, setRestDuration] = useState(90)
+  const [timerRemaining, setTimerRemaining] = useState(90)
+  const [isTimerRunning, setIsTimerRunning] = useState(false)
 
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -84,6 +97,52 @@ export default function WorkoutSessionPage() {
     void loadData()
   }, [sessionId])
 
+  useEffect(() => {
+    if (!isTimerRunning) return
+
+    const interval = window.setInterval(() => {
+      setTimerRemaining((current) => Math.max(current - 1, 0))
+    }, 1000)
+
+    return () => window.clearInterval(interval)
+  }, [isTimerRunning])
+
+  useEffect(() => {
+    if (isTimerRunning && timerRemaining === 0) {
+      setIsTimerRunning(false)
+    }
+  }, [isTimerRunning, timerRemaining])
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60)
+    const remainingSeconds = seconds % 60
+
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
+  }
+
+  const startTimer = () => {
+    if (timerRemaining === 0) {
+      setTimerRemaining(restDuration)
+    }
+
+    setIsTimerRunning(true)
+  }
+
+  const pauseTimer = () => {
+    setIsTimerRunning(false)
+  }
+
+  const resetTimer = () => {
+    setIsTimerRunning(false)
+    setTimerRemaining(restDuration)
+  }
+
+  const handleRestDurationChange = (value: number) => {
+    setRestDuration(value)
+    setTimerRemaining(value)
+    setIsTimerRunning(false)
+  }
+
   const getExercise = (exerciseId: string) =>
     exercises.find((exercise) => exercise.id === exerciseId)
 
@@ -124,7 +183,9 @@ export default function WorkoutSessionPage() {
         })
       )
 
-      setSuccess('Set recorded.')
+      setTimerRemaining(restDuration)
+      setIsTimerRunning(true)
+      setSuccess('Set recorded. Rest timer started.')
     } catch {
       setError('Failed to record set. Check the entered values.')
     }
@@ -207,6 +268,7 @@ export default function WorkoutSessionPage() {
       )
 
       setSession(response.data)
+      setIsTimerRunning(false)
       setSuccess('Workout completed!')
       setError('')
     } catch {
@@ -221,7 +283,11 @@ export default function WorkoutSessionPage() {
   }
 
   if (!session) {
-    return <p className="workout-message error">{error || 'Session not found.'}</p>
+    return (
+      <p className="workout-message error">
+        {error || 'Session not found.'}
+      </p>
+    )
   }
 
   const isFinished = session.finishedAt !== null
@@ -252,6 +318,73 @@ export default function WorkoutSessionPage() {
 
       {error && <p className="workout-message error">{error}</p>}
       {success && <p className="workout-message success">{success}</p>}
+
+      {!isFinished && (
+        <section className="rest-timer-card">
+          <div className="rest-timer-heading">
+            <div>
+              <p className="dashboard-eyebrow">RECOVERY</p>
+              <h2>Rest timer</h2>
+            </div>
+
+            <span className="rest-timer-status">
+              {isTimerRunning
+                ? 'Running'
+                : timerRemaining === 0
+                  ? 'Completed'
+                  : 'Paused'}
+            </span>
+          </div>
+
+          <div className="rest-timer-display">
+            {formatTime(timerRemaining)}
+          </div>
+
+          <div className="rest-timer-controls">
+            <select
+              className="exercise-select"
+              value={restDuration}
+              onChange={(event) =>
+                handleRestDurationChange(Number(event.target.value))
+              }
+              disabled={isTimerRunning}
+              aria-label="Rest duration"
+            >
+              {REST_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+
+            {isTimerRunning ? (
+              <button
+                className="plan-action cancel"
+                type="button"
+                onClick={pauseTimer}
+              >
+                Pause
+              </button>
+            ) : (
+              <button
+                className="dashboard-primary-button"
+                type="button"
+                onClick={startTimer}
+              >
+                {timerRemaining === 0 ? 'Start again' : 'Start'}
+              </button>
+            )}
+
+            <button
+              className="plan-action cancel"
+              type="button"
+              onClick={resetTimer}
+            >
+              Reset
+            </button>
+          </div>
+        </section>
+      )}
 
       {planExercises.map((planExercise) => {
         const exercise = getExercise(planExercise.exerciseId)
