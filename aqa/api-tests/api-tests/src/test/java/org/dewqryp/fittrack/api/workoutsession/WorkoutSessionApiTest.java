@@ -1,7 +1,7 @@
-package org.dewqryp.fittrack.workoutsession;
+package org.dewqryp.fittrack.api.workoutsession;
 
 import io.restassured.http.ContentType;
-import org.dewqryp.fittrack.BaseTest;
+import org.dewqryp.fittrack.api.BaseTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

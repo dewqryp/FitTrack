@@ -1,4 +1,4 @@
-package org.dewqryp.fittrack;
+package org.dewqryp.fittrack.api;
 
 import io.restassured.RestAssured;
 import io.restassured.filter.log.RequestLoggingFilter;
