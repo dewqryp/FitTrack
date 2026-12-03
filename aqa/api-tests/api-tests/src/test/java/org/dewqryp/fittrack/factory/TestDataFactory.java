@@ -54,4 +54,14 @@ public class TestDataFactory {
         return authorizedRequest(token).contentType(ContentType.JSON).body(exerciseSetCreateRequest).when().post("/workout-sessions/{sessionId}/sets", sessionId)
                 .then().statusCode(201).extract().body().path("id");
     }
+    public static String createUserAndGetEmail(){
+            Map<String,Object> userMap = new HashMap<>();
+            String email = "email-" + UUID.randomUUID().toString() + "@example.com";
+            userMap.put("firstName","John");
+            userMap.put("lastName","Doe");
+            userMap.put("password", "password");
+            userMap.put("email", email);
+            return given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201).extract().path("email");
+
+    }
 }
