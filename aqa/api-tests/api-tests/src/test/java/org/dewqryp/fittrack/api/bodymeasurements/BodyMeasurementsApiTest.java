@@ -2,6 +2,7 @@ package org.dewqryp.fittrack.api.bodymeasurements;
 
 import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.dewqryp.fittrack.factory.TestDataFactory;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -15,17 +16,7 @@ import static org.hamcrest.Matchers.*;
 public class BodyMeasurementsApiTest extends BaseTest {
     @Test
     void shouldCreateBodyMeasurement(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().extract().path("accessToken");
+        String token = TestDataFactory.createUserAndGetToken();
         Map<String,Object> bodyMeasurementCreateRequest = new HashMap<>();
         bodyMeasurementCreateRequest.put("weight", BigDecimal.valueOf(60.2));
         bodyMeasurementCreateRequest.put("bodyFatPercentage", 12);
@@ -41,17 +32,7 @@ public class BodyMeasurementsApiTest extends BaseTest {
 
     @Test
     void shouldGetBodyMeasurements(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().extract().path("accessToken");
+        String token = TestDataFactory.createUserAndGetToken();
         Map<String,Object> bodyMeasurementCreateRequest = new HashMap<>();
         bodyMeasurementCreateRequest.put("weight", BigDecimal.valueOf(60.2));
         bodyMeasurementCreateRequest.put("bodyFatPercentage", 12);
@@ -78,17 +59,7 @@ public class BodyMeasurementsApiTest extends BaseTest {
 
     @Test
     void shouldNotGetBodyMeasurementsWithoutToken(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().extract().path("accessToken");
+        String token = TestDataFactory.createUserAndGetToken();
         Map<String,Object> bodyMeasurementCreateRequest = new HashMap<>();
         bodyMeasurementCreateRequest.put("weight", BigDecimal.valueOf(60.2));
         bodyMeasurementCreateRequest.put("bodyFatPercentage", 12);
@@ -110,28 +81,8 @@ public class BodyMeasurementsApiTest extends BaseTest {
 
     @Test
     void shouldNotGetSomeoneElseBodyMeasurements(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().extract().path("accessToken");
-        Map<String,Object> secondUserMap = new HashMap<>();
-        String secondEmail = "email-" + UUID.randomUUID().toString() + "@example.com";
-        secondUserMap.put("firstName","John");
-        secondUserMap.put("lastName","Doe");
-        secondUserMap.put("password", "password");
-        secondUserMap.put("email", secondEmail);
-        given().contentType(ContentType.JSON).body(secondUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> secondLoginMap = new HashMap<>();
-        secondLoginMap.put("email", secondEmail);
-        secondLoginMap.put("password", "password");
-        String secondToken = given().contentType(ContentType.JSON).body(secondLoginMap).post("/auth/login").then().extract().path("accessToken");
+        String token = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
         Map<String,Object> bodyMeasurementCreateRequest = new HashMap<>();
         bodyMeasurementCreateRequest.put("weight", BigDecimal.valueOf(60.2));
         bodyMeasurementCreateRequest.put("bodyFatPercentage", 12);
