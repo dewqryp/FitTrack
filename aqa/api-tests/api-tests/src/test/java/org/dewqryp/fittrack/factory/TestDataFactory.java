@@ -1,0 +1,47 @@
+package org.dewqryp.fittrack.factory;
+
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import static io.restassured.RestAssured.given;
+
+public class TestDataFactory {
+    public static String createUserAndGetToken(){
+        Map<String,Object> userMap = new HashMap<>();
+        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
+        userMap.put("firstName","John");
+        userMap.put("lastName","Doe");
+        userMap.put("password", "password");
+        userMap.put("email", email);
+        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
+        Map<String,Object> loginMap = new HashMap<>();
+        loginMap.put("email", email);
+        loginMap.put("password", "password");
+        return given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().extract().path("accessToken");
+    }
+
+    protected static RequestSpecification authorizedRequest(String token){
+        return RestAssured.given().header("Authorization", "Bearer " + token);
+    }
+
+    public static String createWorkoutPlan(String token){
+        Map<String,Object> workoutPlanMap = new HashMap<>();
+        workoutPlanMap.put("name", "WorkoutPlan");
+        workoutPlanMap.put("description", "This is a test workout plan");
+        return authorizedRequest(token).contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
+                .then().statusCode(201).extract().body().path("id");
+    }
+
+    public static String createWorkoutSession(String token, String workoutPlanId){
+        Map<String,Object> workoutSessionMap = new HashMap<>();
+        workoutSessionMap.put("workoutPlanId", workoutPlanId);
+        workoutSessionMap.put("notes", "Notes");
+        return authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionMap).when().post("/workout-sessions")
+                .then().statusCode(201).extract().path("id");
+    }
+}
