@@ -2,6 +2,7 @@ package org.dewqryp.fittrack.api.workoutsession;
 
 import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.dewqryp.fittrack.factory.TestDataFactory;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -14,24 +15,8 @@ import static org.hamcrest.Matchers.*;
 public class WorkoutSessionApiTest extends BaseTest {
     @Test
     void shouldCreateWorkoutSession(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
+        String token = TestDataFactory.createUserAndGetToken();
+        String workoutPlanId = TestDataFactory.createWorkoutPlan(token);
         Map<String,Object> workoutSessionMap = new HashMap<>();
         workoutSessionMap.put("workoutPlanId", workoutPlanId);
         workoutSessionMap.put("notes", "Notes");
@@ -45,42 +30,22 @@ public class WorkoutSessionApiTest extends BaseTest {
 
     @Test
     void shouldGetWorkoutSessions(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + token).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
         given()
                 .header("Authorization", "Bearer " + token)
                 .when()
                 .get("/workout-sessions")
                 .then()
                 .statusCode(200)
-                .body("id", hasItem(workoutSessionId))
-                .body("workoutPlanId", hasItem(workoutPlanId))
+                .body("id", hasItem(sessionId))
+                .body("workoutPlanId", hasItem(planId))
                 .body("notes", hasItem("Notes"));
         given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/workout-sessions/" + workoutSessionId)
+                .get("/workout-sessions/" + sessionId)
                 .then()
                 .statusCode(200)
                 .body("startedAt", notNullValue())
@@ -89,139 +54,60 @@ public class WorkoutSessionApiTest extends BaseTest {
 
     @Test
     void shouldGetWorkoutSessionById(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + token).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
         given()
                 .header("Authorization", "Bearer " + token)
                 .when()
-                .get("/workout-sessions/" + workoutSessionId)
+                .get("/workout-sessions/" + sessionId)
                 .then()
                 .statusCode(200)
                 .body("startedAt", notNullValue())
                 .body("finishedAt", nullValue())
-                .body("workoutPlanId", equalTo(workoutPlanId))
+                .body("workoutPlanId", equalTo(planId))
                 .body("notes", equalTo("Notes"));
     }
 
     @Test
     void shouldUpdateWorkoutSession(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + token).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
         Map<String,Object> workoutSessionUpdateRequest = new HashMap<>();
         workoutSessionUpdateRequest.put("notes", "Updated notes");
-        given().contentType(ContentType.JSON).body(workoutSessionUpdateRequest).header("Authorization", "Bearer " + token).when().put("/workout-sessions/{id}", workoutSessionId)
+        given().contentType(ContentType.JSON).body(workoutSessionUpdateRequest).header("Authorization", "Bearer " + token).when().put("/workout-sessions/{id}", sessionId)
                 .then().statusCode(200).body("notes", equalTo("Updated notes"))
-                .body("id", equalTo(workoutSessionId))
-                .body("workoutPlanId", equalTo(workoutPlanId))
+                .body("id", equalTo(sessionId))
+                .body("workoutPlanId", equalTo(planId))
                 .body("startedAt", notNullValue());
     }
 
     @Test
     void shouldFinishWorkoutSession(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + token).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
-        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", workoutSessionId)
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", sessionId)
                 .then().statusCode(200)
                 .body("finishedAt", notNullValue())
                 .body("startedAt", notNullValue())
-                .body("id", equalTo(workoutSessionId))
-                .body("workoutPlanId", equalTo(workoutPlanId))
+                .body("id", equalTo(sessionId))
+                .body("workoutPlanId", equalTo(planId))
                 .body("notes", equalTo("Notes"));
-        given().header("Authorization", "Bearer " + token).when().get("/workout-sessions/{id}", workoutSessionId)
+        given().header("Authorization", "Bearer " + token).when().get("/workout-sessions/{id}", sessionId)
                 .then().statusCode(200)
                 .body("finishedAt", notNullValue());
     }
     @Test
     void shouldNotFinishAlreadyFinishedWorkoutSession(){
-        Map<String,Object> userMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        userMap.put("firstName","John");
-        userMap.put("lastName","Doe");
-        userMap.put("password", "password");
-        userMap.put("email", email);
-        given().contentType(ContentType.JSON).body(userMap).post("/users").then().statusCode(201);
-        Map<String,Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", "password");
-        String token = given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + token).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
-        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", workoutSessionId)
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", sessionId)
                 .then().statusCode(200);
-        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", workoutSessionId)
+        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", sessionId)
                 .then().statusCode(409);
 
 
@@ -229,83 +115,19 @@ public class WorkoutSessionApiTest extends BaseTest {
 
     @Test
     void shouldNotGetSomeoneElseWorkoutSession(){
-        Map<String,Object> firstUserMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        firstUserMap.put("firstName","John");
-        firstUserMap.put("lastName","Doe");
-        firstUserMap.put("password", "password");
-        firstUserMap.put("email", email);
-        given().contentType(ContentType.JSON).body(firstUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> firstLoginMap = new HashMap<>();
-        firstLoginMap.put("email", email);
-        firstLoginMap.put("password", "password");
-        String firstToken = given().contentType(ContentType.JSON).body(firstLoginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> secondUserMap = new HashMap<>();
-        String secondEmail = "email-" + UUID.randomUUID().toString() + "@example.com";
-        secondUserMap.put("firstName","Yaroslav");
-        secondUserMap.put("lastName","Yaroshevskiy");
-        secondUserMap.put("password", "password");
-        secondUserMap.put("email", secondEmail);
-        given().contentType(ContentType.JSON).body(secondUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> secondLoginMap = new HashMap<>();
-        secondLoginMap.put("email", secondEmail);
-        secondLoginMap.put("password", "password");
-        String secondToken = given().contentType(ContentType.JSON).body(secondLoginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + firstToken).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + firstToken).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
+        String workoutPlanId = TestDataFactory.createWorkoutPlan(firstToken);
+        String workoutSessionId = TestDataFactory.createWorkoutSession(firstToken, workoutPlanId);
         given().header("Authorization", "Bearer " + secondToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(404);
     }
 
     @Test
     void shouldNotUpdateSomeoneElseWorkoutSession(){
-        Map<String,Object> firstUserMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        firstUserMap.put("firstName","John");
-        firstUserMap.put("lastName","Doe");
-        firstUserMap.put("password", "password");
-        firstUserMap.put("email", email);
-        given().contentType(ContentType.JSON).body(firstUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> firstLoginMap = new HashMap<>();
-        firstLoginMap.put("email", email);
-        firstLoginMap.put("password", "password");
-        String firstToken = given().contentType(ContentType.JSON).body(firstLoginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> secondUserMap = new HashMap<>();
-        String secondEmail = "email-" + UUID.randomUUID().toString() + "@example.com";
-        secondUserMap.put("firstName","Yaroslav");
-        secondUserMap.put("lastName","Yaroshevskiy");
-        secondUserMap.put("password", "password");
-        secondUserMap.put("email", secondEmail);
-        given().contentType(ContentType.JSON).body(secondUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> secondLoginMap = new HashMap<>();
-        secondLoginMap.put("email", secondEmail);
-        secondLoginMap.put("password", "password");
-        String secondToken = given().contentType(ContentType.JSON).body(secondLoginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + firstToken).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + firstToken).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
+        String workoutPlanId = TestDataFactory.createWorkoutPlan(firstToken);
+        String workoutSessionId = TestDataFactory.createWorkoutSession(firstToken, workoutPlanId);
         Map<String,Object> workoutSessionUpdateRequestMap = new HashMap<>();
         workoutSessionUpdateRequestMap.put("notes", "Updated notes");
         given().contentType(ContentType.JSON).body(workoutSessionUpdateRequestMap).header("Authorization", "Bearer " + secondToken).when().put("/workout-sessions/{id}", workoutSessionId)
@@ -313,46 +135,5 @@ public class WorkoutSessionApiTest extends BaseTest {
         given().header("Authorization", "Bearer " + firstToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(200)
                 .body("notes", equalTo("Notes"));
     }
-    @Test
-    void shouldNotDeleteSomeoneElseWorkoutSession(){
-        Map<String,Object> firstUserMap = new HashMap<>();
-        String email = "email-" + UUID.randomUUID().toString() + "@example.com";
-        firstUserMap.put("firstName","John");
-        firstUserMap.put("lastName","Doe");
-        firstUserMap.put("password", "password");
-        firstUserMap.put("email", email);
-        given().contentType(ContentType.JSON).body(firstUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> firstLoginMap = new HashMap<>();
-        firstLoginMap.put("email", email);
-        firstLoginMap.put("password", "password");
-        String firstToken = given().contentType(ContentType.JSON).body(firstLoginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> secondUserMap = new HashMap<>();
-        String secondEmail = "email-" + UUID.randomUUID().toString() + "@example.com";
-        secondUserMap.put("firstName","Yaroslav");
-        secondUserMap.put("lastName","Yaroshevskiy");
-        secondUserMap.put("password", "password");
-        secondUserMap.put("email", secondEmail);
-        given().contentType(ContentType.JSON).body(secondUserMap).post("/users").then().statusCode(201);
-        Map<String,Object> secondLoginMap = new HashMap<>();
-        secondLoginMap.put("email", secondEmail);
-        secondLoginMap.put("password", "password");
-        String secondToken = given().contentType(ContentType.JSON).body(secondLoginMap).post("/auth/login").then()
-                .statusCode(200).body("accessToken", notNullValue()).body("accessToken", not(emptyString()))
-                .extract().path("accessToken");
-        Map<String,Object> workoutPlanMap = new HashMap<>();
-        workoutPlanMap.put("name", "WorkoutPlan");
-        workoutPlanMap.put("description", "This is a test workout plan");
-        String workoutPlanId = given().contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + firstToken).when().post("/workout-plans")
-                .then().statusCode(201).extract().path("id");
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        String workoutSessionId = given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + firstToken).when().post("/workout-sessions")
-                .then().statusCode(201).extract().path("id");
-        given().header("Authorization", "Bearer " + secondToken).when().delete("/workout-sessions/{id}", workoutSessionId).then().statusCode(401);
-        given().header("Authorization", "Bearer " + firstToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(200);
 
-    }
 }

@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -43,5 +44,14 @@ public class TestDataFactory {
         workoutSessionMap.put("notes", "Notes");
         return authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionMap).when().post("/workout-sessions")
                 .then().statusCode(201).extract().path("id");
+    }
+    public static String createExerciseSet(String token, String sessionId, String exerciseId, int setNumber, int reps, BigDecimal weight){
+        Map<String,Object> exerciseSetCreateRequest = new HashMap<>();
+        exerciseSetCreateRequest.put("exerciseId", exerciseId);
+        exerciseSetCreateRequest.put("setNumber", setNumber);
+        exerciseSetCreateRequest.put("reps", reps);
+        exerciseSetCreateRequest.put("weight", weight);
+        return authorizedRequest(token).contentType(ContentType.JSON).body(exerciseSetCreateRequest).when().post("/workout-sessions/{sessionId}/sets", sessionId)
+                .then().statusCode(201).extract().body().path("id");
     }
 }
