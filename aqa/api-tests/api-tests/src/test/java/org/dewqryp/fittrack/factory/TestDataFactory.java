@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.notNullValue;
 
 public class TestDataFactory {
     public static String createUserAndGetToken(){
@@ -23,10 +24,10 @@ public class TestDataFactory {
         Map<String,Object> loginMap = new HashMap<>();
         loginMap.put("email", email);
         loginMap.put("password", "password");
-        return given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().extract().path("accessToken");
+        return given().contentType(ContentType.JSON).body(loginMap).post("/auth/login").then().statusCode(200).body("accessToken", notNullValue()).extract().path("accessToken");
     }
 
-    protected static RequestSpecification authorizedRequest(String token){
+    public static RequestSpecification authorizedRequest(String token){
         return RestAssured.given().header("Authorization", "Bearer " + token);
     }
 
@@ -34,7 +35,7 @@ public class TestDataFactory {
         Map<String,Object> workoutPlanMap = new HashMap<>();
         workoutPlanMap.put("name", "WorkoutPlan");
         workoutPlanMap.put("description", "This is a test workout plan");
-        return authorizedRequest(token).contentType(ContentType.JSON).body(workoutPlanMap).header("Authorization", "Bearer " + token).when().post("/workout-plans")
+        return authorizedRequest(token).contentType(ContentType.JSON).body(workoutPlanMap).when().post("/workout-plans")
                 .then().statusCode(201).extract().body().path("id");
     }
 

@@ -1,26 +1,33 @@
 package org.dewqryp.fittrack.api.workoutsession;
 
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
 import org.dewqryp.fittrack.factory.TestDataFactory;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
-import static io.restassured.RestAssured.given;
+import static org.dewqryp.fittrack.factory.TestDataFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
-
+@Feature("Workout Sessions")
+@Story("Workout Session Management")
 public class WorkoutSessionApiTest extends BaseTest {
     @Test
+    @DisplayName("Creates workout session successfully")
+    @Severity(SeverityLevel.CRITICAL)
     void shouldCreateWorkoutSession(){
         String token = TestDataFactory.createUserAndGetToken();
         String workoutPlanId = TestDataFactory.createWorkoutPlan(token);
         Map<String,Object> workoutSessionMap = new HashMap<>();
         workoutSessionMap.put("workoutPlanId", workoutPlanId);
         workoutSessionMap.put("notes", "Notes");
-        given().contentType(ContentType.JSON).body(workoutSessionMap).header("Authorization", "Bearer " + token).when().post("/workout-sessions")
+        authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionMap).when().post("/workout-sessions")
                 .then().statusCode(201)
                 .body("id", notNullValue())
                 .body("workoutPlanId", equalTo(workoutPlanId))
@@ -29,12 +36,13 @@ public class WorkoutSessionApiTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Gets all workout sessions successfully")
+    @Severity(SeverityLevel.NORMAL)
     void shouldGetWorkoutSessions(){
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        given()
-                .header("Authorization", "Bearer " + token)
+        authorizedRequest(token)
                 .when()
                 .get("/workout-sessions")
                 .then()
@@ -42,23 +50,16 @@ public class WorkoutSessionApiTest extends BaseTest {
                 .body("id", hasItem(sessionId))
                 .body("workoutPlanId", hasItem(planId))
                 .body("notes", hasItem("Notes"));
-        given()
-                .header("Authorization", "Bearer " + token)
-                .when()
-                .get("/workout-sessions/" + sessionId)
-                .then()
-                .statusCode(200)
-                .body("startedAt", notNullValue())
-                .body("finishedAt", nullValue());
     }
 
     @Test
+    @DisplayName("Gets workout session by id successfully")
+    @Severity(SeverityLevel.NORMAL)
     void shouldGetWorkoutSessionById(){
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        given()
-                .header("Authorization", "Bearer " + token)
+        authorizedRequest(token)
                 .when()
                 .get("/workout-sessions/" + sessionId)
                 .then()
@@ -70,13 +71,15 @@ public class WorkoutSessionApiTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Updates workout session by id successfully")
+    @Severity(SeverityLevel.CRITICAL)
     void shouldUpdateWorkoutSession(){
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
         Map<String,Object> workoutSessionUpdateRequest = new HashMap<>();
         workoutSessionUpdateRequest.put("notes", "Updated notes");
-        given().contentType(ContentType.JSON).body(workoutSessionUpdateRequest).header("Authorization", "Bearer " + token).when().put("/workout-sessions/{id}", sessionId)
+        authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionUpdateRequest).when().put("/workout-sessions/{id}", sessionId)
                 .then().statusCode(200).body("notes", equalTo("Updated notes"))
                 .body("id", equalTo(sessionId))
                 .body("workoutPlanId", equalTo(planId))
@@ -84,45 +87,54 @@ public class WorkoutSessionApiTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Finishes workout session successfully")
+    @Severity(SeverityLevel.NORMAL)
     void shouldFinishWorkoutSession(){
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", sessionId)
+        authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId)
                 .then().statusCode(200)
                 .body("finishedAt", notNullValue())
                 .body("startedAt", notNullValue())
                 .body("id", equalTo(sessionId))
                 .body("workoutPlanId", equalTo(planId))
                 .body("notes", equalTo("Notes"));
-        given().header("Authorization", "Bearer " + token).when().get("/workout-sessions/{id}", sessionId)
+       authorizedRequest(token).when().get("/workout-sessions/{id}", sessionId)
                 .then().statusCode(200)
                 .body("finishedAt", notNullValue());
     }
     @Test
+    @DisplayName("User cannot finish workout session that already finished")
+    @Severity(SeverityLevel.NORMAL)
     void shouldNotFinishAlreadyFinishedWorkoutSession(){
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
 
-        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", sessionId)
-                .then().statusCode(200);
-        given().header("Authorization", "Bearer " + token).when().post("/workout-sessions/{id}/finish", sessionId)
+        authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId)
+                .then().statusCode(200).body("finishedAt", notNullValue());
+
+        authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId)
                 .then().statusCode(409);
 
 
     }
 
     @Test
+    @DisplayName("User cannot retrieve another user's workout session")
+    @Severity(SeverityLevel.NORMAL)
     void shouldNotGetSomeoneElseWorkoutSession(){
         String firstToken = TestDataFactory.createUserAndGetToken();
         String secondToken = TestDataFactory.createUserAndGetToken();
         String workoutPlanId = TestDataFactory.createWorkoutPlan(firstToken);
         String workoutSessionId = TestDataFactory.createWorkoutSession(firstToken, workoutPlanId);
-        given().header("Authorization", "Bearer " + secondToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(404);
+        authorizedRequest(secondToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(404);
     }
 
     @Test
+    @DisplayName("User cannot update another user's workout session")
+    @Severity(SeverityLevel.NORMAL)
     void shouldNotUpdateSomeoneElseWorkoutSession(){
         String firstToken = TestDataFactory.createUserAndGetToken();
         String secondToken = TestDataFactory.createUserAndGetToken();
@@ -130,9 +142,9 @@ public class WorkoutSessionApiTest extends BaseTest {
         String workoutSessionId = TestDataFactory.createWorkoutSession(firstToken, workoutPlanId);
         Map<String,Object> workoutSessionUpdateRequestMap = new HashMap<>();
         workoutSessionUpdateRequestMap.put("notes", "Updated notes");
-        given().contentType(ContentType.JSON).body(workoutSessionUpdateRequestMap).header("Authorization", "Bearer " + secondToken).when().put("/workout-sessions/{id}", workoutSessionId)
+        authorizedRequest(secondToken).contentType(ContentType.JSON).body(workoutSessionUpdateRequestMap).when().put("/workout-sessions/{id}", workoutSessionId)
                 .then().statusCode(404);
-        given().header("Authorization", "Bearer " + firstToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(200)
+        authorizedRequest(firstToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(200)
                 .body("notes", equalTo("Notes"));
     }
 

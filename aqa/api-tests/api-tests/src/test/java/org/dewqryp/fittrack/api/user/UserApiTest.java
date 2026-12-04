@@ -1,7 +1,12 @@
 package org.dewqryp.fittrack.api.user;
 
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -11,9 +16,12 @@ import java.util.UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
-
+@Feature("User Management")
+@Story("User Registration")
 public class UserApiTest extends BaseTest {
     @Test
+    @DisplayName("Registration fails when email is missing")
+    @Severity(SeverityLevel.NORMAL)
     void shouldNotPostUserWithoutEmail() {
         Map<String,Object> map = new HashMap<>();
         map.put("firstName", "Alex");
@@ -22,6 +30,8 @@ public class UserApiTest extends BaseTest {
         given().contentType(ContentType.JSON).body(map).when().post("/users").then().statusCode(400);
     }
     @Test
+    @DisplayName("Registration fails when email is invalid")
+    @Severity(SeverityLevel.NORMAL)
     void shouldNotPostUserWithInvalidEmail() {
         Map<String,Object> map = new HashMap<>();
         map.put("firstName", "Alex");
@@ -32,6 +42,8 @@ public class UserApiTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("User registers successfully")
+    @Severity(SeverityLevel.CRITICAL)
     void shouldPostUser(){
         Map<String,Object> map = new HashMap<>();
         map.put("firstName", "Alex");

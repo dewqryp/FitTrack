@@ -1,0 +1,30 @@
+<div>POST to http://localhost:8080/api/v1/body-measurements</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;notes&quot;: &quot;Second Notes&quot;,
+    &quot;bodyFatPercentage&quot;: 10,
+    &quot;weight&quot;: 58.5
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMThiOGFjYy0wMjY3LTQ3OGUtYmZlNC03YjI0MGRmY2NmNGYiLCJlbWFpbCI6ImVtYWlsLWQzOWM1M2U5LTA5ZGItNDE4OC04MjczLWJiZjgwNjk3ODAxM0BleGFtcGxlLmNvbSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzk2Mjk0NDkyLCJleHAiOjE3OTYyOTgwOTJ9.6rfA1RBbPA7xr6x9iz49Z-VeDLMNU7sAWh-HKHZPpY4</div>
+            <div>Accept: */*</div>
+            <div>Content-Type: application/json</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:8080/api/v1/body-measurements&#39; -H &#39;Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMThiOGFjYy0wMjY3LTQ3OGUtYmZlNC03YjI0MGRmY2NmNGYiLCJlbWFpbCI6ImVtYWlsLWQzOWM1M2U5LTA5ZGItNDE4OC04MjczLWJiZjgwNjk3ODAxM0BleGFtcGxlLmNvbSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzk2Mjk0NDkyLCJleHAiOjE3OTYyOTgwOTJ9.6rfA1RBbPA7xr6x9iz49Z-VeDLMNU7sAWh-HKHZPpY4&#39; -H &#39;Accept: */*&#39; -H &#39;Content-Type: application/json&#39; -d &#39;{
+    &quot;notes&quot;: &quot;Second Notes&quot;,
+    &quot;bodyFatPercentage&quot;: 10,
+    &quot;weight&quot;: 58.5
+}&#39;
+    </div>
+
