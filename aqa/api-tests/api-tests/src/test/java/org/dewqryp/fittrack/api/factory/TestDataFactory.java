@@ -1,5 +1,5 @@
 
-package org.dewqryp.fittrack.factory;
+package org.dewqryp.fittrack.api.factory;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;

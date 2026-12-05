@@ -5,7 +5,7 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import org.dewqryp.fittrack.api.BaseTest;
-import org.dewqryp.fittrack.factory.TestDataFactory;
+import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
