@@ -4,3 +4,6 @@ node_modules/
 .idea/
 .vscode/
 *.log
+# Allure
+allure-results/
+allure-report/
