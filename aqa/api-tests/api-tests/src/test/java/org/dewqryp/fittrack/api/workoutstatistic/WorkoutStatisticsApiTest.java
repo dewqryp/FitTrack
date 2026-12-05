@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
-import static org.dewqryp.fittrack.factory.TestDataFactory.authorizedRequest;
+
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
 
 @Feature("Workout Statistics")

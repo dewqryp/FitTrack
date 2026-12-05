@@ -1,0 +1,28 @@
+<div>POST to http://localhost:8080/api/v1/workout-sessions</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;notes&quot;: &quot;Notes&quot;,
+    &quot;workoutPlanId&quot;: &quot;9c5992fb-1ce9-4db8-aa78-ef5a18400b61&quot;
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5MDgwZTZlMS1iZWY5LTRlMzQtYjU1MS1kZjQyOTVlYzBkMGUiLCJlbWFpbCI6ImVtYWlsLWJhZWM2OTY1LWRjNGQtNDUwOS1hOTE2LTNmYjZjYTMwOWQxN0BleGFtcGxlLmNvbSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzk2NDA3MDUwLCJleHAiOjE3OTY0MTA2NTB9.F01D75syxBoBO0Tr_o3p4a0E3FcZ97gFbdnDQS0zXps</div>
+            <div>Accept: */*</div>
+            <div>Content-Type: application/json</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:8080/api/v1/workout-sessions&#39; -H &#39;Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5MDgwZTZlMS1iZWY5LTRlMzQtYjU1MS1kZjQyOTVlYzBkMGUiLCJlbWFpbCI6ImVtYWlsLWJhZWM2OTY1LWRjNGQtNDUwOS1hOTE2LTNmYjZjYTMwOWQxN0BleGFtcGxlLmNvbSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzk2NDA3MDUwLCJleHAiOjE3OTY0MTA2NTB9.F01D75syxBoBO0Tr_o3p4a0E3FcZ97gFbdnDQS0zXps&#39; -H &#39;Accept: */*&#39; -H &#39;Content-Type: application/json&#39; -d &#39;{
+    &quot;notes&quot;: &quot;Notes&quot;,
+    &quot;workoutPlanId&quot;: &quot;9c5992fb-1ce9-4db8-aa78-ef5a18400b61&quot;
+}&#39;
+    </div>
+

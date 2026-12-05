@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
-import static org.dewqryp.fittrack.factory.TestDataFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
 
 @Feature("Body Measurements")

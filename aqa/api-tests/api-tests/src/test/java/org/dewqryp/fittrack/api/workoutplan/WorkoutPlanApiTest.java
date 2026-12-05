@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.dewqryp.fittrack.factory.TestDataFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
 @Feature("Workout Plans")
 @Story("Workout Plan CRUD")

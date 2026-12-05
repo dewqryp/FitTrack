@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.dewqryp.fittrack.factory.TestDataFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
 @Feature("Workout Sessions")
 @Story("Workout Session Management")
@@ -72,7 +72,7 @@ public class WorkoutSessionApiTest extends BaseTest {
 
     @Test
     @DisplayName("Updates workout session by id successfully")
-    @Severity(SeverityLevel.CRITICAL)
+    @Severity(SeverityLevel.NORMAL)
     void shouldUpdateWorkoutSession(){
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);

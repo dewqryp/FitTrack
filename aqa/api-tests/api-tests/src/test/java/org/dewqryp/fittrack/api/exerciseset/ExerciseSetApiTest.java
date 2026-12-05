@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.dewqryp.fittrack.factory.TestDataFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
 
 @Feature("Exercise Sets")
@@ -92,7 +92,7 @@ public class ExerciseSetApiTest extends BaseTest {
                 .body("workoutSessionId", equalTo(workoutSessionId))
                 .body("setNumber", equalTo(2))
                 .body("reps", equalTo(10))
-                .body("weight", equalTo(100))
+                .body("weight", equalTo(100f))
                 .body("createdAt", notNullValue());
 
     }
