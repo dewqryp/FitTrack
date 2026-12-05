@@ -4,30 +4,27 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
-import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.dewqryp.fittrack.api.client.WorkoutSessionApiClient;
 import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.Map;
 
-import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
 @Feature("Workout Sessions")
 @Story("Workout Session Management")
 public class WorkoutSessionApiTest extends BaseTest {
+
+    private final WorkoutSessionApiClient workoutSessionApiClient =  new WorkoutSessionApiClient();
+
     @Test
     @DisplayName("Creates workout session successfully")
     @Severity(SeverityLevel.CRITICAL)
     void shouldCreateWorkoutSession(){
         String token = TestDataFactory.createUserAndGetToken();
         String workoutPlanId = TestDataFactory.createWorkoutPlan(token);
-        Map<String,Object> workoutSessionMap = new HashMap<>();
-        workoutSessionMap.put("workoutPlanId", workoutPlanId);
-        workoutSessionMap.put("notes", "Notes");
-        authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionMap).when().post("/workout-sessions")
+        workoutSessionApiClient.createWorkoutSession(token, workoutPlanId, "Notes")
                 .then().statusCode(201)
                 .body("id", notNullValue())
                 .body("workoutPlanId", equalTo(workoutPlanId))
@@ -42,13 +39,8 @@ public class WorkoutSessionApiTest extends BaseTest {
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        authorizedRequest(token)
-                .when()
-                .get("/workout-sessions")
-                .then()
-                .statusCode(200)
-                .body("id", hasItem(sessionId))
-                .body("workoutPlanId", hasItem(planId))
+        workoutSessionApiClient.getWorkoutSessions(token)
+                .then().statusCode(200).body("id", hasItem(sessionId)).body("workoutPlanId", hasItem(planId))
                 .body("notes", hasItem("Notes"));
     }
 
@@ -59,15 +51,9 @@ public class WorkoutSessionApiTest extends BaseTest {
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        authorizedRequest(token)
-                .when()
-                .get("/workout-sessions/" + sessionId)
-                .then()
-                .statusCode(200)
-                .body("startedAt", notNullValue())
-                .body("finishedAt", nullValue())
-                .body("workoutPlanId", equalTo(planId))
-                .body("notes", equalTo("Notes"));
+        workoutSessionApiClient.getWorkoutSession(token, sessionId)
+                .then().statusCode(200).body("startedAt", notNullValue()).body("finishedAt", nullValue())
+                .body("workoutPlanId", equalTo(planId)).body("notes", equalTo("Notes"));
     }
 
     @Test
@@ -77,9 +63,7 @@ public class WorkoutSessionApiTest extends BaseTest {
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        Map<String,Object> workoutSessionUpdateRequest = new HashMap<>();
-        workoutSessionUpdateRequest.put("notes", "Updated notes");
-        authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionUpdateRequest).when().put("/workout-sessions/{id}", sessionId)
+        workoutSessionApiClient.updateWorkoutSession(token, sessionId, "Updated notes")
                 .then().statusCode(200).body("notes", equalTo("Updated notes"))
                 .body("id", equalTo(sessionId))
                 .body("workoutPlanId", equalTo(planId))
@@ -93,14 +77,14 @@ public class WorkoutSessionApiTest extends BaseTest {
         String token = TestDataFactory.createUserAndGetToken();
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
-        authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId)
+        workoutSessionApiClient.finishWorkoutSession(token, sessionId)
                 .then().statusCode(200)
                 .body("finishedAt", notNullValue())
                 .body("startedAt", notNullValue())
                 .body("id", equalTo(sessionId))
                 .body("workoutPlanId", equalTo(planId))
                 .body("notes", equalTo("Notes"));
-       authorizedRequest(token).when().get("/workout-sessions/{id}", sessionId)
+        workoutSessionApiClient.getWorkoutSession(token, sessionId)
                 .then().statusCode(200)
                 .body("finishedAt", notNullValue());
     }
@@ -112,10 +96,10 @@ public class WorkoutSessionApiTest extends BaseTest {
         String planId = TestDataFactory.createWorkoutPlan(token);
         String sessionId = TestDataFactory.createWorkoutSession(token, planId);
 
-        authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId)
+        workoutSessionApiClient.finishWorkoutSession(token, sessionId)
                 .then().statusCode(200).body("finishedAt", notNullValue());
 
-        authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId)
+        workoutSessionApiClient.finishWorkoutSession(token, sessionId)
                 .then().statusCode(409);
 
 
@@ -129,7 +113,8 @@ public class WorkoutSessionApiTest extends BaseTest {
         String secondToken = TestDataFactory.createUserAndGetToken();
         String workoutPlanId = TestDataFactory.createWorkoutPlan(firstToken);
         String workoutSessionId = TestDataFactory.createWorkoutSession(firstToken, workoutPlanId);
-        authorizedRequest(secondToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(404);
+        workoutSessionApiClient.getWorkoutSession(secondToken, workoutSessionId)
+                .then().statusCode(404);
     }
 
     @Test
@@ -140,11 +125,9 @@ public class WorkoutSessionApiTest extends BaseTest {
         String secondToken = TestDataFactory.createUserAndGetToken();
         String workoutPlanId = TestDataFactory.createWorkoutPlan(firstToken);
         String workoutSessionId = TestDataFactory.createWorkoutSession(firstToken, workoutPlanId);
-        Map<String,Object> workoutSessionUpdateRequestMap = new HashMap<>();
-        workoutSessionUpdateRequestMap.put("notes", "Updated notes");
-        authorizedRequest(secondToken).contentType(ContentType.JSON).body(workoutSessionUpdateRequestMap).when().put("/workout-sessions/{id}", workoutSessionId)
+        workoutSessionApiClient.updateWorkoutSession(secondToken, workoutSessionId, "Updated notes")
                 .then().statusCode(404);
-        authorizedRequest(firstToken).when().get("/workout-sessions/{id}", workoutSessionId).then().statusCode(200)
+        workoutSessionApiClient.getWorkoutSession(firstToken, workoutSessionId).then().statusCode(200)
                 .body("notes", equalTo("Notes"));
     }
 
