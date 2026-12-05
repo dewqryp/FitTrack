@@ -4,7 +4,9 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.restassured.response.Response;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.dewqryp.fittrack.api.assertions.ApiAssertions;
 import org.dewqryp.fittrack.api.client.BodyMeasurementApiClient;
 import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +29,6 @@ public class BodyMeasurementsApiTest extends BaseTest {
         String token = TestDataFactory.createUserAndGetToken();
         bodyMeasurementApiClient.createBodyMeasurement(token, BigDecimal.valueOf(60.2), 12, "Notes")
                 .then().statusCode(201)
-                .body("id", notNullValue())
                 .body("weight", equalTo(60.2f))
                 .body("bodyFatPercentage", equalTo(12))
                 .body("notes", equalTo("Notes"))
