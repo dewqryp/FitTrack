@@ -4,15 +4,13 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
-import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.dewqryp.fittrack.api.client.ExerciseSetApiClient;
 import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
@@ -20,6 +18,9 @@ import static org.hamcrest.Matchers.*;
 @Feature("Exercise Sets")
 @Story("Exercise Sets Management")
 public class ExerciseSetApiTest extends BaseTest {
+
+    private final ExerciseSetApiClient exerciseSetApiClient =  new ExerciseSetApiClient();
+
     @Test
     @DisplayName("Creates exercise set successfully")
     @Severity(SeverityLevel.CRITICAL)
@@ -29,12 +30,7 @@ public class ExerciseSetApiTest extends BaseTest {
         String workoutSessionId = TestDataFactory.createWorkoutSession(token, workoutPlanId);
 
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
-        Map<String,Object> exerciseSetCreateRequest = new HashMap<>();
-        exerciseSetCreateRequest.put("exerciseId", exerciseId);
-        exerciseSetCreateRequest.put("setNumber", 1);
-        exerciseSetCreateRequest.put("reps", 12);
-        exerciseSetCreateRequest.put("weight", BigDecimal.valueOf(82.5));
-        authorizedRequest(token).contentType(ContentType.JSON).body(exerciseSetCreateRequest).when().post("/workout-sessions/{sessionId}/sets", workoutSessionId)
+        exerciseSetApiClient.createExerciseSet(token, exerciseId, workoutSessionId, 1, 12, BigDecimal.valueOf(82.5))
                 .then().statusCode(201)
                 .body("id", notNullValue())
                 .body("exerciseId", equalTo(exerciseId))
@@ -58,7 +54,7 @@ public class ExerciseSetApiTest extends BaseTest {
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12 , BigDecimal.valueOf(82.5));
         TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 2, 12, BigDecimal.valueOf(82.5));
-        authorizedRequest(token).when().get("/workout-sessions/{sessionId}/sets", workoutSessionId).then().statusCode(200)
+        exerciseSetApiClient.getExerciseSets(token, workoutSessionId).then()
                 .body("$", hasSize(2))
                 .body("id", everyItem(notNullValue()))
                 .body("exerciseId", everyItem(equalTo(exerciseId)))
@@ -81,11 +77,7 @@ public class ExerciseSetApiTest extends BaseTest {
 
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         String exerciseSetId = TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12, BigDecimal.valueOf(82.5));
-        Map<String,Object> exerciseSetUpdateRequest = new HashMap<>();
-        exerciseSetUpdateRequest.put("setNumber", 2);
-        exerciseSetUpdateRequest.put("reps", 10);
-        exerciseSetUpdateRequest.put("weight", BigDecimal.valueOf(100f));
-        authorizedRequest(token).contentType(ContentType.JSON).body(exerciseSetUpdateRequest).when().put("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.updateExerciseSet(token, workoutSessionId, exerciseSetId, 2, 10, BigDecimal.valueOf(100f))
                 .then().statusCode(200)
                 .body("id", equalTo(exerciseSetId))
                 .body("exerciseId", equalTo(exerciseId))
@@ -107,11 +99,11 @@ public class ExerciseSetApiTest extends BaseTest {
 
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         String exerciseSetId = TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12, BigDecimal.valueOf(82.5));
-        authorizedRequest(token).when().delete("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.deleteExerciseSet(token, workoutSessionId, exerciseSetId)
                 .then().statusCode(204);
-        authorizedRequest(token).when().get("/workout-sessions/{sessionId}/sets", workoutSessionId).then().statusCode(200)
+        exerciseSetApiClient.getExerciseSets(token, workoutSessionId).then().statusCode(200)
                 .body("id", not(hasItem(exerciseSetId)));
-        authorizedRequest(token).when().delete("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.deleteExerciseSet(token, workoutSessionId, exerciseSetId)
                 .then().statusCode(404);
     }
 
@@ -125,7 +117,8 @@ public class ExerciseSetApiTest extends BaseTest {
         String secondToken = TestDataFactory.createUserAndGetToken();
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         String exerciseSetId = TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12, BigDecimal.valueOf(82.5));
-        authorizedRequest(secondToken).when().get("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId).then().statusCode(404);
+        exerciseSetApiClient.getExerciseSet(secondToken, workoutSessionId, exerciseSetId)
+                .then().statusCode(404);
     }
     @Test
     @DisplayName("User cannot update another user's exercise set")
@@ -137,13 +130,9 @@ public class ExerciseSetApiTest extends BaseTest {
         String secondToken = TestDataFactory.createUserAndGetToken();
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         String exerciseSetId = TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12, BigDecimal.valueOf(82.5));
-        Map<String,Object> exerciseSetUpdateRequest = new HashMap<>();
-        exerciseSetUpdateRequest.put("setNumber", 2);
-        exerciseSetUpdateRequest.put("reps", 2);
-        exerciseSetUpdateRequest.put("weight", BigDecimal.valueOf(12.5));
-        authorizedRequest(secondToken).contentType(ContentType.JSON).body(exerciseSetUpdateRequest).when().put("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.updateExerciseSet(secondToken, workoutSessionId, exerciseSetId, 2, 2, BigDecimal.valueOf(12.5))
                 .then().statusCode(404);
-        authorizedRequest(token).when().get("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.getExerciseSet(token, workoutSessionId, exerciseSetId)
                 .then().statusCode(200)
                 .body("id", equalTo(exerciseSetId))
                 .body("exerciseId", equalTo(exerciseId))
@@ -165,9 +154,9 @@ public class ExerciseSetApiTest extends BaseTest {
 
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         String exerciseSetId = TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12, BigDecimal.valueOf(82.5));
-        authorizedRequest(secondToken).when().delete("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.deleteExerciseSet(secondToken, workoutSessionId, exerciseSetId)
                 .then().statusCode(404);
-        authorizedRequest(token).when().get("/workout-sessions/{sessionId}/sets/{setId}", workoutSessionId, exerciseSetId)
+        exerciseSetApiClient.getExerciseSet(token, workoutSessionId, exerciseSetId)
                 .then().statusCode(200)
                 .body("id", equalTo(exerciseSetId))
                 .body("exerciseId", equalTo(exerciseId))
