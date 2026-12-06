@@ -8,7 +8,13 @@ import org.dewqryp.fittrack.api.client.WorkoutPlanApiClient;
 import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
+
+import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.*;
 @Feature("Workout Plans")
@@ -23,6 +29,88 @@ public class WorkoutPlanApiTest extends BaseTest {
         workoutPlanApiClient.createWorkoutPlan(token, "WorkoutPlan", "This is a test workout plan")
                 .then().statusCode(201).body("id", notNullValue()).body("ownerId", notNullValue()).body("description", equalTo("This is a test workout plan"))
                 .body("createdAt", notNullValue());
+    }
+
+    @Test
+    @DisplayName("User cannot create workout plan without name")
+    void shouldNotCreateWorkoutPlanWithoutName(){
+        String token = TestDataFactory.createUserAndGetToken();
+        workoutPlanApiClient.createWorkoutPlan(token, null, "This is a test workout plan").then().statusCode(400);
+    }
+
+    @Test
+    @DisplayName("User cannot create workout plan without necessary fields")
+    void shouldNotCreateWorkoutPlanWithoutNeccessaryFields(){
+        String token = TestDataFactory.createUserAndGetToken();
+        workoutPlanApiClient.createWorkoutPlan(token, null, null).then().statusCode(400);
+    }
+
+    @Test
+    @DisplayName("User cannot get non-existent workout plan")
+    void shouldNotGetNonExistentWorkoutPlan(){
+        String token = TestDataFactory.createUserAndGetToken();
+        workoutPlanApiClient.getWorkoutPlan(token, UUID.randomUUID().toString()).then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot update non-existent workout plan")
+    void shouldNotUpdateNonExistentWorkoutPlan(){
+        String token = TestDataFactory.createUserAndGetToken();
+        workoutPlanApiClient.updateWorkoutPlan(token, UUID.randomUUID().toString(), "Workout Plan", "This is a test workout plan").then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot delete non-existent workout plan")
+    void shouldNotDeleteNonExistentWorkoutPlan(){
+        String token = TestDataFactory.createUserAndGetToken();
+        workoutPlanApiClient.deleteWorkoutPlan(token, UUID.randomUUID().toString()).then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot update another user's workout plan")
+    void shouldNotUpdateAnotherUserWorkoutPlan(){
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
+        String id = workoutPlanApiClient.createWorkoutPlan(firstToken, "Workout Plan", "This is a test workout plan").then().statusCode(201).extract().path("id");
+        workoutPlanApiClient.updateWorkoutPlan(secondToken, id, "Updated", "Updated").then().statusCode(404);
+        workoutPlanApiClient.getWorkoutPlan(firstToken, id).then().statusCode(200)
+                .body("name", equalTo("Workout Plan"))
+                .body("description", equalTo("This is a test workout plan"));
+    }
+
+    @Test
+    @DisplayName("User cannot delete another user's workout plan")
+    void shouldNotDeleteAnotherUserWorkoutPlan(){
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
+        String id = workoutPlanApiClient.createWorkoutPlan(firstToken, "Workout Plan", "This is a test workout plan").then().statusCode(201).extract().path("id");
+        workoutPlanApiClient.deleteWorkoutPlan(secondToken, id).then().statusCode(404);
+        workoutPlanApiClient.getWorkoutPlan(firstToken, id).then().statusCode(200);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidWorkoutPlanUpdateRequests")
+    @DisplayName("Cannot update workout plan with invalid required fields")
+    void shouldNotUpdateWorkoutPlanWithInvalidFields(String name, String description) {
+        String token = TestDataFactory.createUserAndGetToken();
+
+        String id = workoutPlanApiClient.createWorkoutPlan(token, "Original name", "Original description")
+                .then().statusCode(201).extract().path("id");
+
+        workoutPlanApiClient.updateWorkoutPlan(token, id, name, description).then().statusCode(400);
+
+        workoutPlanApiClient.getWorkoutPlan(token, id).then().statusCode(200)
+                .body("name", equalTo("Original name"))
+                .body("description", equalTo("Original description"));
+    }
+
+    static Stream<Arguments> invalidWorkoutPlanUpdateRequests() {
+        return Stream.of(
+                Arguments.of(null, "Updated description"),
+                Arguments.of("Updated name", null),
+                Arguments.of("   ", "Updated description"),
+                Arguments.of("Updated name", "   ")
+        );
     }
 
     @Test
@@ -76,15 +164,4 @@ public class WorkoutPlanApiTest extends BaseTest {
         workoutPlanApiClient.getWorkoutPlan(token, id).then().statusCode(404);
     }
 
-    @Test
-    @DisplayName("User cannot delete another user's workout plan")
-    @Severity(SeverityLevel.NORMAL)
-    void shouldNotDeleteSomeoneElseWorkoutPlan(){
-        String firstToken = TestDataFactory.createUserAndGetToken();
-        String secondToken = TestDataFactory.createUserAndGetToken();
-        String id = TestDataFactory.createWorkoutPlan(firstToken);
-        workoutPlanApiClient.deleteWorkoutPlan(secondToken, id).then().statusCode(404);
-        workoutPlanApiClient.getWorkoutPlan(firstToken, id).then().statusCode(200);
-
-    }
 }
