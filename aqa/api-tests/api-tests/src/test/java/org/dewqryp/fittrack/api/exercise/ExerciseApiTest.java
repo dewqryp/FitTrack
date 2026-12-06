@@ -1,3 +1,4 @@
+
 package org.dewqryp.fittrack.api.exercise;
 
 import io.qameta.allure.Feature;
@@ -8,20 +9,80 @@ import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.UUID;
+
+import static org.hamcrest.Matchers.nullValue;
+
 @Feature("Exercises")
 @Story("Exercise Management")
 public class ExerciseApiTest extends BaseTest {
+
     private final ExerciseApiClient exerciseApiClient = new ExerciseApiClient();
 
     @Test
-    @DisplayName("Creates exercise with trainer and admin role")
-    void shouldEnforceRoleBasedAccessWhenCreatingExercise(){
+    @DisplayName("Enforces role-based access when creating exercise")
+    void shouldEnforceRoleBasedAccessWhenCreatingExercise() {
         String userToken = TestDataFactory.createUserWithRoleAndGetToken("USER");
         String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
         String adminToken = TestDataFactory.createUserWithRoleAndGetToken("ADMIN");
-        exerciseApiClient.createExercise(userToken, "User", "User", "User", "User").then().statusCode(403);
-        exerciseApiClient.createExercise(trainerToken, "Trainer", "Trainer", "Trainer", "Trainer").then().statusCode(201);
-        exerciseApiClient.createExercise(adminToken, "Admin", "Admin", "Admin", "Admin").then().statusCode(201);
+
+        exerciseApiClient.createExercise(userToken, "User", "User", "User", "User")
+                .then().statusCode(403);
+
+        exerciseApiClient.createExercise(trainerToken, "Trainer", "Trainer", "Trainer", "Trainer")
+                .then().statusCode(201);
+
+        exerciseApiClient.createExercise(adminToken, "Admin", "Admin", "Admin", "Admin")
+                .then().statusCode(201);
+    }
+
+    @Test
+    @DisplayName("Trainer cannot create exercise without name")
+    void shouldNotCreateExerciseWithoutName() {
+        String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
+
+        exerciseApiClient.createExercise(trainerToken, null, "Trainer", "Trainer", "Trainer")
+                .then().statusCode(400);
+    }
+
+    @Test
+    @DisplayName("Trainer cannot create exercise without required fields")
+    void shouldNotCreateExerciseWithoutRequiredFields() {
+        String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
+
+        exerciseApiClient.createExercise(trainerToken, null, null, null, null)
+                .then().statusCode(400);
+    }
+
+    @Test
+    @DisplayName("Returns 404 when exercise does not exist")
+    void shouldReturn404WhenExerciseDoesNotExist() {
+        String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
+        String nonExistentId = UUID.randomUUID().toString();
+
+        exerciseApiClient.getExercise(trainerToken, nonExistentId)
+                .then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("Returns 404 when deleting non-existent exercise")
+    void shouldReturn404WhenDeletingNonExistentExercise() {
+        String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
+        String nonExistentId = UUID.randomUUID().toString();
+
+        exerciseApiClient.deleteExercise(trainerToken, nonExistentId)
+                .then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("Trainer can create exercise without optional equipment")
+    void shouldCreateExerciseWithoutOptionalEquipment() {
+        String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
+
+        exerciseApiClient.createExercise(trainerToken, "Trainer", "Trainer", "Trainer", null)
+                .then()
+                .statusCode(201)
+                .body("equipment", nullValue());
     }
 
     @Test
@@ -31,19 +92,24 @@ public class ExerciseApiTest extends BaseTest {
         String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
         String adminToken = TestDataFactory.createUserWithRoleAndGetToken("ADMIN");
 
-        String trainerExerciseId = exerciseApiClient.createExercise(trainerToken, "Trainer Exercise", "Description", "Chest", "Barbell")
+        String trainerExerciseId = exerciseApiClient
+                .createExercise(trainerToken, "Trainer Exercise", "Description", "Chest", "Barbell")
                 .then().statusCode(201).extract().path("id");
 
-        String adminExerciseId = exerciseApiClient.createExercise(adminToken, "Admin Exercise", "Description", "Back", "Dumbbell")
+        String adminExerciseId = exerciseApiClient
+                .createExercise(adminToken, "Admin Exercise", "Description", "Back", "Dumbbell")
                 .then().statusCode(201).extract().path("id");
 
-        exerciseApiClient.updateExercise(userToken, trainerExerciseId, "Updated Exercise", "Updated", "Chest", "Barbell")
+        exerciseApiClient.updateExercise(userToken, trainerExerciseId,
+                        "Updated Exercise", "Updated", "Chest", "Barbell")
                 .then().statusCode(403);
 
-        exerciseApiClient.updateExercise(trainerToken, trainerExerciseId, "Updated Trainer Exercise", "Updated", "Chest", "Barbell")
+        exerciseApiClient.updateExercise(trainerToken, trainerExerciseId,
+                        "Updated Trainer Exercise", "Updated", "Chest", "Barbell")
                 .then().statusCode(200);
 
-        exerciseApiClient.updateExercise(adminToken, adminExerciseId, "Updated Admin Exercise", "Updated", "Back", "Dumbbell")
+        exerciseApiClient.updateExercise(adminToken, adminExerciseId,
+                        "Updated Admin Exercise", "Updated", "Back", "Dumbbell")
                 .then().statusCode(200);
     }
 
@@ -54,10 +120,12 @@ public class ExerciseApiTest extends BaseTest {
         String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
         String adminToken = TestDataFactory.createUserWithRoleAndGetToken("ADMIN");
 
-        String trainerExerciseId = exerciseApiClient.createExercise(trainerToken, "Trainer Exercise", "Description", "Chest", "Barbell")
+        String trainerExerciseId = exerciseApiClient
+                .createExercise(trainerToken, "Trainer Exercise", "Description", "Chest", "Barbell")
                 .then().statusCode(201).extract().path("id");
 
-        String adminExerciseId = exerciseApiClient.createExercise(adminToken, "Admin Exercise", "Description", "Back", "Dumbbell")
+        String adminExerciseId = exerciseApiClient
+                .createExercise(adminToken, "Admin Exercise", "Description", "Back", "Dumbbell")
                 .then().statusCode(201).extract().path("id");
 
         exerciseApiClient.deleteExercise(userToken, trainerExerciseId)
@@ -71,15 +139,26 @@ public class ExerciseApiTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Returns 401 for unauthorized request")
-    void shouldReturn401WhenRequestHasNoToken(){
-        exerciseApiClient.getExercisesWithoutAuth().then().statusCode(401);
-        exerciseApiClient.createExerciseWithoutAuth("Test", "Test" ,"Test", "Test").then().statusCode(401);
+    @DisplayName("Returns 401 for requests without authentication")
+    void shouldReturn401WhenRequestHasNoToken() {
+        exerciseApiClient.getExercisesWithoutAuth()
+                .then().statusCode(401);
+
+        exerciseApiClient.createExerciseWithoutAuth("Test", "Test", "Test", "Test")
+                .then().statusCode(401);
     }
 
     @Test
     @DisplayName("Returns 401 with invalid access token")
-    void shouldNotGetExerciseWithInvalidToken(){
-        exerciseApiClient.getExercisesWithInvalidToken().then().statusCode(401);
+    void shouldReturn401WhenAccessTokenIsInvalid() {
+        exerciseApiClient.getExercisesWithInvalidToken()
+                .then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("Returns 401 with expired access token")
+    void shouldReturn401WhenAccessTokenIsExpired() {
+        exerciseApiClient.getExerciseWithExpiredToken()
+                .then().statusCode(401);
     }
 }

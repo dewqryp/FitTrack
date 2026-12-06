@@ -1,6 +1,7 @@
 package org.dewqryp.fittrack.api.client;
 
 import io.restassured.response.Response;
+import org.dewqryp.fittrack.api.factory.JwtTokenTestFactory;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -55,5 +56,9 @@ public final class ExerciseApiClient {
 
     public Response getExercisesWithInvalidToken() {
         return authorizedRequest("invalid.jwt.token").when().get("/exercises");
+    }
+
+    public Response getExerciseWithExpiredToken() {
+        return authorizedRequest(JwtTokenTestFactory.createExpiredJHwtToken()).when().get("/exercises");
     }
 }
