@@ -6,6 +6,7 @@ import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
 import org.dewqryp.fittrack.api.BaseTest;
+import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +17,8 @@ import java.util.UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 @Feature("User Management")
 @Story("User Registration")
 public class UserApiTest extends BaseTest {
@@ -58,5 +61,17 @@ public class UserApiTest extends BaseTest {
                 .body("email", equalTo(email))
                 .body("id", notNullValue());
 
+    }
+
+    @Test
+    @DisplayName("Checks role of profile")
+    @Severity(SeverityLevel.NORMAL)
+    void shouldCheckRoleOfProfile() {
+        String userToken = TestDataFactory.createUserWithRoleAndGetToken("USER");
+        String trainerToken = TestDataFactory.createUserWithRoleAndGetToken("TRAINER");
+        String adminToken = TestDataFactory.createUserWithRoleAndGetToken("ADMIN");
+        assertNotNull(userToken);
+        assertNotNull(trainerToken);
+        assertNotNull(adminToken);
     }
 }

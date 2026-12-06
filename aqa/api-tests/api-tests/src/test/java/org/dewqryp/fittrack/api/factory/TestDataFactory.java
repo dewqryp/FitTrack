@@ -3,7 +3,7 @@ package org.dewqryp.fittrack.api.factory;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import io.restassured.specification.RequestSpecification;
+import org.dewqryp.fittrack.api.client.UserApiClient;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -22,7 +22,14 @@ public class TestDataFactory {
     private static final String WORKOUT_PLAN_DESCRIPTION = "This is a test workout plan";
     private static final String SESSION_NOTES = "Notes";
 
+    private static String loginAndGetToken(String email, String password){
+        Map<String, Object> loginMap = new HashMap<>();
+        loginMap.put("email", email);
+        loginMap.put("password", password);
 
+        return RestAssured.given().contentType(ContentType.JSON).body(loginMap).when().post("/auth/login")
+                .then().statusCode(200).body("accessToken", notNullValue()).extract().path("accessToken");
+    }
     private static String registerUser() {
         String email = "email-" + UUID.randomUUID() + "@example.com";
 
@@ -40,13 +47,13 @@ public class TestDataFactory {
 
     public static String createUserAndGetToken() {
         String email = registerUser();
+        return loginAndGetToken(email, PASSWORD);
+    }
 
-        Map<String, Object> loginMap = new HashMap<>();
-        loginMap.put("email", email);
-        loginMap.put("password", PASSWORD);
-
-        return RestAssured.given().contentType(ContentType.JSON).body(loginMap).when().post("/auth/login")
-                .then().statusCode(200).body("accessToken", notNullValue()).extract().path("accessToken");
+    public static String createUserWithRoleAndGetToken(String role){
+        String email = "email-" + UUID.randomUUID() + "@example.com";
+        new UserApiClient().createTestUser(FIRST_NAME, LAST_NAME, email, PASSWORD, role).then().statusCode(201);
+        return loginAndGetToken(email, PASSWORD);
     }
 
     public static String createUserAndGetEmail() {
@@ -72,6 +79,7 @@ public class TestDataFactory {
         return authorizedRequest(token).contentType(ContentType.JSON).body(workoutSessionMap).when().post("/workout-sessions").then()
                 .statusCode(201).body("id", notNullValue()).extract().path("id");
     }
+
 
     public static String createExerciseSet(String token, String sessionId, String exerciseId, int setNumber, int reps, BigDecimal weight) {
         Map<String, Object> exerciseSetCreateRequest = new HashMap<>();
