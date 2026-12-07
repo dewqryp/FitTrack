@@ -9,7 +9,7 @@ import java.util.Map;
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 
 public final class BodyMeasurementApiClient {
-    public Response createBodyMeasurement(String token, BigDecimal weight, int bodyFatPercentage, String notes) {
+    public Response createBodyMeasurement(String token, BigDecimal weight, Integer bodyFatPercentage, String notes) {
         Map<String, Object> bodyMeasurementCreateRequest = new HashMap<>();
         bodyMeasurementCreateRequest.put("weight", weight);
         bodyMeasurementCreateRequest.put("bodyFatPercentage", bodyFatPercentage);
@@ -19,5 +19,11 @@ public final class BodyMeasurementApiClient {
 
     public Response getBodyMeasurements(String token) {
         return authorizedRequest(token).when().get("/body-measurements");
+    }
+
+    public Response getBodyMeasurementsWithInvalidToken() {
+        return authorizedRequest("invalid.jwt.token")
+                .when()
+                .get("/body-measurements");
     }
 }
