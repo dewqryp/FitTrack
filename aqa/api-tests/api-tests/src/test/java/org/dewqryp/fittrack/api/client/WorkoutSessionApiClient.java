@@ -1,11 +1,14 @@
 package org.dewqryp.fittrack.api.client;
 
 import io.restassured.response.Response;
+import org.dewqryp.fittrack.api.factory.JwtTokenTestFactory;
+import org.dewqryp.fittrack.api.specification.RequestSpecFactory;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.unauthorizedRequest;
 
 public final class WorkoutSessionApiClient {
     public Response createWorkoutSession(String token, String workoutPlanId, String notes) {
@@ -29,7 +32,17 @@ public final class WorkoutSessionApiClient {
         return authorizedRequest(token).body(workoutSessionUpdateRequest).when().put("/workout-sessions/{id}", sessionId);
     }
 
+    public Response getWorkoutSessionWithExpiredToken(){
+        return authorizedRequest(JwtTokenTestFactory.createExpiredJHwtToken()).when().get("/workout-sessions");
+    }
 
+    public Response getWorkoutSessionWithInvalidToken(){
+        return authorizedRequest("wrong,jwt.token").when().get("/workout-sessions");
+    }
+
+    public Response getWorkoutSessionWithoutAuth(){
+        return unauthorizedRequest().when().get("/workout-sessions");
+    }
 
     public Response finishWorkoutSession(String token, String sessionId) {
         return authorizedRequest(token).when().post("/workout-sessions/{id}/finish", sessionId);

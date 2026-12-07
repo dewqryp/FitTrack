@@ -11,6 +11,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 
+import java.util.UUID;
+
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.unauthorizedRequest;
 import static org.hamcrest.Matchers.*;
 @Feature("Workout Sessions")
 @Story("Workout Session Management")
@@ -42,6 +45,80 @@ public class WorkoutSessionApiTest extends BaseTest {
         workoutSessionApiClient.getWorkoutSessions(token)
                 .then().statusCode(200).body("id", hasItem(sessionId)).body("workoutPlanId", hasItem(planId))
                 .body("notes", hasItem("Notes"));
+    }
+
+    @Test
+    @DisplayName("User cannot get another user's workout session")
+    void shouldNotGetAnotherUserWorkoutSession(){
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
+        String workoutPlanId = TestDataFactory.createWorkoutPlan(firstToken);
+        workoutSessionApiClient.createWorkoutSession(firstToken, workoutPlanId, "First");
+        String secondWorkoutPlanId = TestDataFactory.createWorkoutPlan(secondToken);
+        workoutSessionApiClient.createWorkoutSession(secondToken, secondWorkoutPlanId, "Second");
+        workoutSessionApiClient.getWorkoutSessions(firstToken).then().statusCode(200).body("$", hasSize(1))
+                .body("workoutPlanId", hasItem(workoutPlanId))
+                .body("notes", hasItem("First"));
+    }
+
+    @Test
+    @DisplayName("User cannot get non-existent workout session")
+    void shouldNotGetNonExistentWorkoutSession(){
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        workoutSessionApiClient.getWorkoutSession(firstToken, UUID.randomUUID().toString()).then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot update non-existent workout session")
+    void shouldNotUpdateNonExistentWorkoutSession(){
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        workoutSessionApiClient.updateWorkoutSession(firstToken, UUID.randomUUID().toString(), "Updated").then().statusCode(404);
+
+    }
+
+
+
+    @Test
+    @DisplayName("Cannot create workout session with non-existent workout plan")
+    void shouldNotCreateSessionWithNonExistentWorkoutPlan() {
+        String token = TestDataFactory.createUserAndGetToken();
+
+        workoutSessionApiClient.createWorkoutSession(token, UUID.randomUUID().toString(), "Notes").then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("Cannot get workout sessions without authentication")
+    void shouldNotGetWorkoutSessionsWithoutAuth() {
+        workoutSessionApiClient.getWorkoutSessionWithoutAuth().then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("Cannot get workout sessions with invalid JWT")
+    void shouldNotGetWorkoutSessionsWithInvalidToken() {
+        workoutSessionApiClient.getWorkoutSessionWithInvalidToken()
+                .then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("Workout session remains unchanged after update by another user")
+    void shouldNotModifyAnotherUserWorkoutSession() {
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        String secondToken = TestDataFactory.createUserAndGetToken();
+
+        String planId = TestDataFactory.createWorkoutPlan(firstToken);
+        String sessionId = TestDataFactory.createWorkoutSession(firstToken, planId);
+
+        workoutSessionApiClient.updateWorkoutSession(secondToken, sessionId, "Hacked notes").then().statusCode(404);
+
+        workoutSessionApiClient.getWorkoutSession(firstToken, sessionId).then().statusCode(200)
+                .body("notes", equalTo("Notes"));
+    }
+
+    @Test
+    @DisplayName("User cannot finish non-existent workout session")
+    void shouldNotFinishNonExistentWorkoutSession(){
+        String firstToken = TestDataFactory.createUserAndGetToken();
+        workoutSessionApiClient.finishWorkoutSession(firstToken, UUID.randomUUID().toString()).then().statusCode(404);
     }
 
     @Test

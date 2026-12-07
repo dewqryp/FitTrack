@@ -34,4 +34,5 @@ public final class WorkoutPlanApiClient {
     public Response deleteWorkoutPlan(String token, String workoutPlanId) {
         return authorizedRequest(token).when().delete("/workout-plans/{id}", workoutPlanId);
     }
+
 }
