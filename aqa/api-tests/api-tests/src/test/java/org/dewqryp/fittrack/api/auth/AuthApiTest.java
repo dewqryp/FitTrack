@@ -9,8 +9,12 @@ import org.dewqryp.fittrack.api.client.AuthApiClient;
 import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 
+import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
@@ -26,6 +30,23 @@ public class AuthApiTest extends BaseTest {
         String email = TestDataFactory.createUserAndGetEmail();
         String password = "Wrong-Password";
         authApiClient.login(email, password).then().statusCode(401);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidLoginCredentials")
+    @DisplayName("User cannot login with invalid credentials")
+    void shouldNotLoginWithInvalidCredentials(String email, String password) {
+        authApiClient.login(email, password).then().statusCode(400);
+    }
+
+    static Stream<Arguments> invalidLoginCredentials(){
+        return Stream.of(
+                Arguments.of(null, "password"),
+                Arguments.of("test@example.com", null),
+                Arguments.of(" ", "password"),
+                Arguments.of("invalid-email", "password"),
+                Arguments.of("test@example.com", "123")
+        );
     }
 
     @Test
