@@ -9,8 +9,14 @@ import org.dewqryp.fittrack.api.client.ExerciseSetApiClient;
 import org.dewqryp.fittrack.api.factory.TestDataFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
+import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
 import static org.hamcrest.Matchers.*;
@@ -54,7 +60,7 @@ public class ExerciseSetApiTest extends BaseTest {
         String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
         TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 1, 12 , BigDecimal.valueOf(82.5));
         TestDataFactory.createExerciseSet(token, workoutSessionId, exerciseId, 2, 12, BigDecimal.valueOf(82.5));
-        exerciseSetApiClient.getExerciseSets(token, workoutSessionId).then()
+        exerciseSetApiClient.getExerciseSets(token, workoutSessionId).then().statusCode(200)
                 .body("$", hasSize(2))
                 .body("id", everyItem(notNullValue()))
                 .body("exerciseId", everyItem(equalTo(exerciseId)))
@@ -167,4 +173,170 @@ public class ExerciseSetApiTest extends BaseTest {
                 .body("createdAt", notNullValue());
     }
 
+    @ParameterizedTest
+    @MethodSource("invalidExerciseSetData")
+    @DisplayName("Cannot create exercise set with invalid data")
+    void shouldNotCreateExerciseSetWithInvalidData(int setNumber, int reps, BigDecimal weight) {
+
+        String token = TestDataFactory.createUserAndGetToken();
+        String workoutPlanId = TestDataFactory.createWorkoutPlan(token);
+        String workoutSessionId = TestDataFactory.createWorkoutSession(token, workoutPlanId);
+
+        String exerciseId = authorizedRequest(token).when().get("/exercises")
+                .then().statusCode(200).extract().path("[0].id");
+
+        exerciseSetApiClient.createExerciseSet(token, exerciseId, workoutSessionId, setNumber, reps, weight)
+                .then().statusCode(400);
+    }
+
+    static Stream<Arguments> invalidExerciseSetData() {
+        return Stream.of(
+                Arguments.of(0, 12, BigDecimal.valueOf(82.5)),
+                Arguments.of(1, 0, BigDecimal.valueOf(82.5)),
+                Arguments.of(1, 12, BigDecimal.valueOf(-1)),
+                Arguments.of(1, 12, (BigDecimal) null)
+        );
+    }
+
+    @Test
+    @DisplayName("User cannot get non-existent exercise set")
+    void shouldNotGetNonExistentExerciseSet() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        exerciseSetApiClient.getExerciseSet(token, sessionId, UUID.randomUUID().toString())
+                .then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot update non-existent exercise set")
+    void shouldNotUpdateNonExistentExerciseSet() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        exerciseSetApiClient.updateExerciseSet(token, sessionId, UUID.randomUUID().toString(), 1, 10, BigDecimal.valueOf(50)).then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot delete non-existent exercise set")
+    void shouldNotDeleteNonExistentExerciseSet() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        exerciseSetApiClient.deleteExerciseSet(token, sessionId, UUID.randomUUID().toString())
+                .then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("User cannot get exercise sets without JWT")
+    void shouldNotGetExerciseSetsWithoutToken() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        exerciseSetApiClient.getExerciseSetsWithoutAuth(sessionId).then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("User cannot get exercise sets with invalid JWT")
+    void shouldNotGetExerciseSetsWithInvalidToken() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        exerciseSetApiClient.getExerciseSetsWithInvalidToken(sessionId).then().statusCode(401);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("Cannot create exercise set with invalid set number")
+    void shouldNotCreateExerciseSetWithInvalidSetNumber(int setNumber) {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        String exerciseId = authorizedRequest(token).when()
+                .get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        exerciseSetApiClient.createExerciseSet(token, exerciseId, sessionId,
+                        setNumber, 10, BigDecimal.valueOf(50))
+                .then().statusCode(400);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("Cannot create exercise set with invalid reps")
+    void shouldNotCreateExerciseSetWithInvalidReps(int reps) {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        String exerciseId = authorizedRequest(token).when()
+                .get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        exerciseSetApiClient.createExerciseSet(token, exerciseId, sessionId, 1, reps, BigDecimal.valueOf(50)).then().statusCode(400);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidWeights")
+    @DisplayName("Cannot create exercise set with invalid weight")
+    void shouldNotCreateExerciseSetWithInvalidWeight(BigDecimal weight) {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        String exerciseId = authorizedRequest(token).when()
+                .get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        exerciseSetApiClient.createExerciseSet(token, exerciseId, sessionId, 1, 10, weight).then().statusCode(400);
+    }
+
+    static Stream<Arguments> invalidWeights() {
+        return Stream.of(
+                Arguments.of((BigDecimal) null),
+                Arguments.of(BigDecimal.valueOf(-1))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("Cannot update exercise set with invalid set number")
+    void shouldNotUpdateExerciseSetWithInvalidSetNumber(int setNumber) {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        String setId = TestDataFactory.createExerciseSet(token, sessionId, exerciseId, 1, 10, BigDecimal.valueOf(50));
+
+        exerciseSetApiClient.updateExerciseSet(token, sessionId, setId, setNumber, 10, BigDecimal.valueOf(50)).then().statusCode(400);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    @DisplayName("Cannot update exercise set with invalid reps")
+    void shouldNotUpdateExerciseSetWithInvalidReps(int reps) {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        String setId = TestDataFactory.createExerciseSet(token, sessionId, exerciseId, 1, 10, BigDecimal.valueOf(50));
+
+        exerciseSetApiClient.updateExerciseSet(token, sessionId, setId, 1, reps, BigDecimal.valueOf(50)).then().statusCode(400);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidWeights")
+    @DisplayName("Cannot update exercise set with invalid weight")
+    void shouldNotUpdateExerciseSetWithInvalidWeight(BigDecimal weight) {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+        String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        String setId = TestDataFactory.createExerciseSet(token, sessionId, exerciseId, 1, 10, BigDecimal.valueOf(50));
+
+        exerciseSetApiClient.updateExerciseSet(token, sessionId, setId, 1, 10, weight).then().statusCode(400);
+    }
 }

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.unauthorizedRequest;
 
 public final class ExerciseSetApiClient {
     public Response createExerciseSet(String token, String exerciseId, String sessionId, int setNumber, int reps, BigDecimal weight) {
@@ -37,6 +38,18 @@ public final class ExerciseSetApiClient {
         exerciseSetUpdateRequest.put("weight", weight);
         return authorizedRequest(token).body(exerciseSetUpdateRequest).when().put("/workout-sessions/{sessionId}/sets/{setId}", sessionId, setId);
 
+    }
+
+    public Response getExerciseSetsWithoutAuth(String sessionId) {
+        return unauthorizedRequest()
+                .when()
+                .get("/workout-sessions/{sessionId}/sets", sessionId);
+    }
+
+    public Response getExerciseSetsWithInvalidToken(String sessionId) {
+        return authorizedRequest("invalid.jwt.token")
+                .when()
+                .get("/workout-sessions/{sessionId}/sets", sessionId);
     }
 }
 
