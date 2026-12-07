@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 
 
 import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.authorizedRequest;
+import static org.dewqryp.fittrack.api.specification.RequestSpecFactory.unauthorizedRequest;
 import static org.hamcrest.Matchers.*;
 
 @Feature("Workout Statistics")
@@ -93,6 +94,44 @@ public class WorkoutStatisticsApiTest extends BaseTest {
                 .then().statusCode(200)
                 .body("maxWeight", hasItem(120f))
                 .body("sessionId", everyItem(equalTo(workoutSessionId)));
+    }
+
+    @Test
+    @DisplayName("Cannot get workout volume without JWT")
+    void shouldNotGetWorkoutVolumeWithoutToken() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        unauthorizedRequest().when().get("/statistics/workout-sessions/{sessionId}/volume", sessionId).then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("Cannot get workout volume with invalid JWT")
+    void shouldNotGetWorkoutVolumeWithInvalidToken() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String planId = TestDataFactory.createWorkoutPlan(token);
+        String sessionId = TestDataFactory.createWorkoutSession(token, planId);
+
+        authorizedRequest("invalid.jwt.token").when().get("/statistics/workout-sessions/{sessionId}/volume", sessionId).then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("Cannot get weight progression without JWT")
+    void shouldNotGetWeightProgressionWithoutToken() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        unauthorizedRequest().when().get("/statistics/exercises/{exerciseId}/weight-progression", exerciseId).then().statusCode(401);
+    }
+
+    @Test
+    @DisplayName("Cannot get weight progression with invalid JWT")
+    void shouldNotGetWeightProgressionWithInvalidToken() {
+        String token = TestDataFactory.createUserAndGetToken();
+        String exerciseId = authorizedRequest(token).when().get("/exercises").then().statusCode(200).extract().path("[0].id");
+
+        authorizedRequest("invalid.jwt.token").when().get("/statistics/exercises/{exerciseId}/weight-progression", exerciseId).then().statusCode(401);
     }
 
 }
