@@ -4,6 +4,7 @@ package org.dewqryp.fittrack.ui.pages;
 import org.dewqryp.fittrack.ui.base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class LoginPage extends BasePage {
 
@@ -36,6 +37,12 @@ public class LoginPage extends BasePage {
         enterEmail(email);
         enterPassword(password);
         clickLogin();
+    }
+
+    public boolean isRedirectedToDashboard() {
+        return wait.until(
+                ExpectedConditions.urlMatches(".*/dashboard$")
+        );
     }
 
     public String getErrorMessage() {

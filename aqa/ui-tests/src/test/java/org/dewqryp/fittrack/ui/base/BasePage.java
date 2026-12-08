@@ -26,7 +26,7 @@ public abstract class BasePage {
     }
 
     protected void type(By locator, String text) {
-        WebElement element = find(locator);
+        WebElement element = wait.until(ExpectedConditions.elementToBeClickable(locator));
         element.clear();
         element.sendKeys(text);
     }

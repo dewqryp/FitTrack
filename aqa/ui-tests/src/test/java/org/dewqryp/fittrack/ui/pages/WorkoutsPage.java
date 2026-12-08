@@ -1,0 +1,136 @@
+package org.dewqryp.fittrack.ui.pages;
+
+import org.dewqryp.fittrack.ui.base.BasePage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+
+public class WorkoutsPage extends BasePage {
+
+    private final By workoutsPage = By.cssSelector(".workouts-page");
+    private final By pageTitle = By.cssSelector(".workouts-header h1");
+    private final By createPlanForm = By.cssSelector(".workout-form-card");
+    private final By planNameInput = By.cssSelector("#plan-name");
+    private final By planDescriptionInput = By.cssSelector("#plan-description");
+    private final By createPlanButton = By.cssSelector(".workout-form-card button[type='submit']");
+    private final By  workoutMessage = By.cssSelector(".workout-message");
+    private final By workoutErrorMessage = By.cssSelector(".workout-message.error");
+    private final By workoutSuccessMessage = By.cssSelector(".workout-message.success");
+    private final By emptyState = By.cssSelector(".dashboard-empty");
+    private final By plansGrid = By.cssSelector(".plans-grid");
+    private final By planCard =  By.cssSelector(".plan-card");
+    private final By planCardTitle = By.cssSelector(".plan-card h3");
+    private final By planCardDescription = By.cssSelector(".plan-card p");
+    private final By editButton = By.xpath("//button[text()='Edit']");
+    private final By deleteButton = By.cssSelector(".plan-action.delete");
+    private final By saveButton = By.cssSelector(".plan-action.save");
+    private final By cancelButton = By.cssSelector(".plan-action.cancel");
+
+    public WorkoutsPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void open(String baseUrl){
+        driver.get(baseUrl + "/workouts");
+    }
+
+    public void enterPlanName(String planName){
+        type(planNameInput, planName);
+    }
+
+    public void enterPlanDescription(String planDescription){
+        type(planDescriptionInput, planDescription);
+    }
+
+    public void clickCreatePlanButton(){
+        click(createPlanButton);
+    }
+
+    public void createPlan(String planName, String planDescription){
+        enterPlanName(planName);
+        enterPlanDescription(planDescription);
+        clickCreatePlanButton();
+    }
+
+    public String getSuccessMessage(){
+         return getText(workoutSuccessMessage);
+    }
+
+    public String getErrorMessage(){
+          return getText(workoutErrorMessage);
+    }
+
+    public boolean isPageDisplayed() {
+        return isDisplayed(workoutsPage);
+    }
+
+    public String getPageTitle() {
+        return getText(pageTitle);
+    }
+
+    public int getPlanCardsCount() {
+        return driver.findElements(planCard).size();
+    }
+
+    public boolean isEmptyStateDisplayed() {
+        return isDisplayed(emptyState);
+    }
+
+    private WebElement getPlanCardByName(String planName) {
+        return wait.until(driver ->
+                driver.findElements(planCard).stream().filter(card -> card.findElement(By.cssSelector("h3"))
+                                .getText().equals(planName))
+                        .findFirst().orElse(null)
+        );
+    }
+
+    public void editPlan(String currentName, String newName, String newDescription) {
+        WebElement card = getPlanCardByName(currentName);
+        card.findElement(By.xpath(".//button[normalize-space()='Edit']")).click();
+        WebElement nameInput = card.findElement(By.cssSelector("[id^='edit-name-']"));
+        WebElement descriptionInput = card.findElement(By.cssSelector("[id^='edit-description-']"));
+        nameInput.clear();
+        nameInput.sendKeys(newName);
+        descriptionInput.clear();
+        descriptionInput.sendKeys(newDescription);
+
+        card.findElement(By.cssSelector(".plan-action.save")).click();
+    }
+
+    public void deletePlan(String planName){
+        WebElement card = getPlanCardByName(planName);
+        card.findElement(By.xpath(".//button[normalize-space()='Delete']")).click();
+        wait.until(ExpectedConditions.alertIsPresent());
+        driver.switchTo().alert().accept();
+    }
+
+    public void cancelDeletePlan(String planName) {
+        WebElement card = getPlanCardByName(planName);
+
+        card.findElement(By.cssSelector(".plan-action.delete")).click();
+
+        wait.until(ExpectedConditions.alertIsPresent());
+        driver.switchTo().alert().dismiss();
+    }
+
+    public List<String> getPlanNames() {
+        return driver.findElements(planCardTitle)
+                .stream()
+                .map(WebElement::getText)
+                .toList();
+    }
+
+    public List<String> getPlanDescriptions() {
+        return driver.findElements(planCardDescription)
+                .stream()
+                .map(WebElement::getText)
+                .toList();
+    }
+
+
+
+}

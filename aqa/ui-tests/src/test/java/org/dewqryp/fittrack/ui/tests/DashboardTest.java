@@ -57,7 +57,7 @@ public class DashboardTest extends BaseTest {
         loginPage.login(email, password);
         assertTrue(dashboardPage.isDashboardDisplayed());
         assertTrue(driver.getCurrentUrl().endsWith("/dashboard"));
-        
+
 
         assertEquals(2, dashboardPage.getEmptyStatesCount());
         assertEquals(
