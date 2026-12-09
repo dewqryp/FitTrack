@@ -131,6 +131,10 @@ public class WorkoutsPage extends BasePage {
                 .toList();
     }
 
+    public void manageExercises(String planName) {
+        WebElement card = getPlanCardByName(planName);
 
+        card.findElement(By.xpath(".//button[normalize-space()='Manage exercises']")).click();
+    }
 
 }

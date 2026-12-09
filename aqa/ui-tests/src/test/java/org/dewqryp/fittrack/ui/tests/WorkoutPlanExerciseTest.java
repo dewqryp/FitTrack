@@ -1,0 +1,41 @@
+package org.dewqryp.fittrack.ui.tests;
+
+import org.dewqryp.fittrack.ui.base.BaseTest;
+import org.dewqryp.fittrack.ui.config.ConfigReader;
+import org.dewqryp.fittrack.ui.pages.LoginPage;
+import org.dewqryp.fittrack.ui.pages.WorkoutPlanExercisesPage;
+import org.dewqryp.fittrack.ui.pages.WorkoutsPage;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class WorkoutPlanExerciseTest extends BaseTest {
+    @Test
+    void shouldAddExerciseToWorkoutPlan() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+        WorkoutPlanExercisesPage workoutPlanExercisesPage = new WorkoutPlanExercisesPage(driver);
+        workoutPlanExercisesPage.selectExercise("Bench Press");
+        workoutPlanExercisesPage.enterReps("12");
+        workoutPlanExercisesPage.enterRest("60");
+        workoutPlanExercisesPage.enterSets("3");
+        workoutPlanExercisesPage.addExercise();
+        assertTrue(workoutPlanExercisesPage.isSuccessMessageDisplayed());
+        assertEquals("Exercise added to workout plan.", workoutPlanExercisesPage.getSuccessMessage());
+        assertTrue(workoutPlanExercisesPage.getExerciseNames().contains("Bench Press"), "Bench Press should be displayed in the workout plan");
+
+    }
+}
