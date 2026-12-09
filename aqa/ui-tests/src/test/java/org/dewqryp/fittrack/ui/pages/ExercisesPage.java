@@ -3,10 +3,15 @@ package org.dewqryp.fittrack.ui.pages;
 import org.dewqryp.fittrack.ui.base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.Select;
 
-public class ExercisePage extends BasePage {
+import java.util.List;
 
-    public ExercisePage(WebDriver driver) {
+
+public class ExercisesPage extends BasePage {
+
+    public ExercisesPage(WebDriver driver) {
         super(driver);
     }
 
@@ -27,4 +32,69 @@ public class ExercisePage extends BasePage {
     private final By loadingMessage = By.cssSelector(".dashboard-loading");
     private final By errorMessage = By.cssSelector(".dashboard-error");
     private final By exerciseCount = By.cssSelector(".section-heading p");
+
+    public boolean isPageDisplayed() {
+        return isDisplayed(pageContainer);
+    }
+
+    public void open(String baseUrl){
+        driver.get(baseUrl + "/exercises");
+    }
+
+    public String getPageTitle() {
+        return getText(pageTitle);
+    }
+
+    public List<String> getExerciseNames() {
+        return driver.findElements(exerciseNames).stream().map(WebElement::getText).toList();
+    }
+
+    public List<String> getExerciseDescriptions() {
+        return driver.findElements(exerciseDescriptions).stream().map(WebElement::getText).toList();
+    }
+
+    public List<String> getMuscleGroups() {
+        return driver.findElements(muscleGroups).stream().map(WebElement::getText).toList();
+    }
+
+    public List<String> getEquipmentNames() {
+        return driver.findElements(equipment).stream().map(WebElement::getText).toList();
+    }
+
+    public int getExerciseCount() {
+        return driver.findElements(exerciseCards).size();
+    }
+
+    public void searchExercise(String searchText) {
+        type(searchInput, searchText);
+    }
+
+    public boolean isErrorDisplayed() {
+        return isDisplayed(errorMessage);
+    }
+
+    public boolean isLoadingDisplayed() {
+        return isDisplayed(loadingMessage);
+    }
+
+    public void selectMuscleGroup(String muscleGroup){
+        new Select(find(muscleFilter)).selectByVisibleText(muscleGroup);
+    }
+
+    public void resetFilters() {
+        click(resetFiltersButton);
+    }
+
+    public String getExerciseCountText() {
+        return getText(exerciseCount);
+    }
+
+    public boolean isEmptyStateDisplayed() {
+        return isDisplayed(emptyState);
+    }
+
+    public String getErrorMessage() {
+        return getText(errorMessage);
+    }
+
 }
