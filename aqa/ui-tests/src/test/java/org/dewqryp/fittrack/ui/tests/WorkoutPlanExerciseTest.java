@@ -38,4 +38,35 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         assertTrue(workoutPlanExercisesPage.getExerciseNames().contains("Bench Press"), "Bench Press should be displayed in the workout plan");
 
     }
+
+    @Test
+    void shouldUpdateExerciseInWorkoutPlan() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+        assertTrue(planPage.isSuccessMessageDisplayed());
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "4", "10", "90", "0");
+        planPage.saveExerciseChanges("Bench Press");
+        assertEquals("Exercise updated successfully.", planPage.getSuccessMessage());
+        String details = planPage.getExerciseTrainingDetails("Bench Press");
+        assertTrue(details.contains("4 sets × 10 reps"));
+        assertTrue(details.contains("Rest: 90 seconds"));
+    }
 }

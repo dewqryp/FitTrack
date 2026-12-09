@@ -3,6 +3,7 @@ package org.dewqryp.fittrack.ui.pages;
 import org.dewqryp.fittrack.ui.base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
@@ -60,5 +61,38 @@ public class WorkoutPlanExercisesPage extends BasePage {
 
     public boolean isEmptyStateDisplayed() {
         return isDisplayed(emptyDashboard);
+    }
+
+    private WebElement findExerciseCard(String exerciseName) {
+        return driver.findElements(exerciseCard).stream().filter(card -> card.findElement(By.cssSelector("h3")).getText().equals(exerciseName))
+                .findFirst().orElseThrow(() -> new AssertionError("Exercise not found: " + exerciseName));
+    }
+
+    public void clickEditExercise(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        card.findElement(By.cssSelector(".plan-action.edit")).click();
+    }
+
+    public void editExerciseDetails(String exerciseName, String sets, String reps, String restSeconds, String order) {
+        WebElement card = findExerciseCard(exerciseName);
+
+        List<WebElement> fields = card.findElements(By.cssSelector("form.workout-form input[type='number']"));
+
+        String[] values = {sets, reps, restSeconds, order};
+
+        for (int i = 0; i < values.length; i++) {
+            fields.get(i).clear();
+            fields.get(i).sendKeys(values[i]);
+        }
+    }
+
+    public void saveExerciseChanges(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        card.findElement(By.cssSelector(".plan-action.save")).click();
+    }
+
+    public String getExerciseTrainingDetails(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        return card.findElement(By.cssSelector(".exercise-equipment")).getText();
     }
 }
