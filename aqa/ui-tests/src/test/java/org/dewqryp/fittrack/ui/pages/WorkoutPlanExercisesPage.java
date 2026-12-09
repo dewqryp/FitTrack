@@ -1,6 +1,7 @@
 package org.dewqryp.fittrack.ui.pages;
 
 import org.dewqryp.fittrack.ui.base.BasePage;
+import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -94,5 +95,20 @@ public class WorkoutPlanExercisesPage extends BasePage {
     public String getExerciseTrainingDetails(String exerciseName) {
         WebElement card = findExerciseCard(exerciseName);
         return card.findElement(By.cssSelector(".exercise-equipment")).getText();
+    }
+
+    public void removeExercise(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        card.findElement(By.cssSelector(".plan-action.delete")).click();
+    }
+
+    public void confirmRemoval() {
+        Alert alert = wait.until(org.openqa.selenium.support.ui.ExpectedConditions.alertIsPresent());
+        alert.accept();
+    }
+
+    public boolean isExerciseDisplayed(String exerciseName) {
+        return driver.findElements(exerciseCard).stream().anyMatch(card -> card.findElement(By.cssSelector("h3"))
+                .getText().equals(exerciseName));
     }
 }
