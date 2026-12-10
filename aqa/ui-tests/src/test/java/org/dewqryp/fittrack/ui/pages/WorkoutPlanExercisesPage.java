@@ -116,4 +116,16 @@ public class WorkoutPlanExercisesPage extends BasePage {
         Select select = new Select(find(exerciseSelect));
         return select.getOptions().stream().anyMatch(option -> option.getText().equals(exerciseName));
     }
+
+    public boolean isSetsInvalid() {
+        return !driver.findElements(By.cssSelector("#exercise-sets:invalid")).isEmpty();
+    }
+
+    public boolean isRepsInvalid() {
+        return !driver.findElements(By.cssSelector("#exercise-reps:invalid")).isEmpty();
+    }
+
+    public boolean isRestInvalid() {
+        return !driver.findElements(By.cssSelector("#exercise-rest:invalid")).isEmpty();
+    }
 }

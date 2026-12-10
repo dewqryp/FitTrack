@@ -6,8 +6,12 @@ import org.dewqryp.fittrack.ui.pages.LoginPage;
 import org.dewqryp.fittrack.ui.pages.WorkoutPlanExercisesPage;
 import org.dewqryp.fittrack.ui.pages.WorkoutsPage;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -126,5 +130,57 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         assertFalse(planPage.isExerciseAvailable("Bench Press"), "Bench Press should no longer be available after being added");
 
         assertEquals(1, planPage.getExerciseNames().stream().filter("Bench Press"::equals).count(), "Workout plan should contain Bench Press exactly once");
+    }
+    @ParameterizedTest
+    @MethodSource("invalidExerciseParameters")
+    void shouldNotAllowAddingExerciseWithInvalidParameters(String sets, String reps, String rest, String expectedInvalidField) {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email);
+        assertNotNull(password);
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets(sets);
+        planPage.enterReps(reps);
+        planPage.enterRest(rest);
+
+        boolean isInvalid = switch (expectedInvalidField) {
+            case "sets" -> planPage.isSetsInvalid();
+            case "reps" -> planPage.isRepsInvalid();
+            case "rest" -> planPage.isRestInvalid();
+            default -> throw new IllegalArgumentException(
+                    "Unknown field: " + expectedInvalidField
+            );
+        };
+        planPage.addExercise();
+        assertTrue(isInvalid,
+                expectedInvalidField + " field should be invalid");
+
+        assertTrue(planPage.getExerciseNames().isEmpty());
+    }
+
+    static Stream<Arguments> invalidExerciseParameters() {
+        return Stream.of(
+                Arguments.of("0", "10", "60", "sets"),
+                Arguments.of("3", "0", "60", "reps"),
+                Arguments.of("3", "10", "-1", "rest")
+        );
     }
 }
