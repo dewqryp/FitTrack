@@ -7,7 +7,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 public class WorkoutsPage extends BasePage {
 
@@ -77,7 +76,7 @@ public class WorkoutsPage extends BasePage {
     }
 
     public boolean isEmptyStateDisplayed() {
-        return isDisplayed(emptyState);
+        return driver.findElements(emptyState).isEmpty();
     }
 
     private WebElement getPlanCardByName(String planName) {
@@ -135,6 +134,22 @@ public class WorkoutsPage extends BasePage {
         WebElement card = getPlanCardByName(planName);
 
         card.findElement(By.xpath(".//button[normalize-space()='Manage exercises']")).click();
+    }
+
+    public boolean isCreatePlanFormDisplayed(){
+        return isDisplayed(createPlanForm);
+    }
+
+    public boolean isPlanNameInputDisplayed(){
+        return isDisplayed(planNameInput);
+    }
+
+    public boolean isPlanDescriptionInputDisplayed(){
+        return isDisplayed(planDescriptionInput);
+    }
+
+    public boolean isCreatePlanButtonDisplayed(){
+        return isDisplayed(createPlanButton);
     }
 
 }

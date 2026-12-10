@@ -91,6 +91,26 @@ public class WorkoutTest extends BaseTest {
         assertFalse(workoutsPage.getPlanNames().isEmpty());
     }
 
+    @Test
+    void shouldCheckWorkoutsPage(){
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard(), "User was not redirected to dashboard");
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        assertEquals("Workout plans", workoutsPage.getPageTitle());
+        assertTrue(workoutsPage.isPageDisplayed(), "Workout page is not displayed");
+        assertTrue(workoutsPage.isCreatePlanButtonDisplayed(), "Create plan button is not displayed");
+        assertTrue(workoutsPage.isCreatePlanFormDisplayed(), "Create plan form is not displayed");
+        assertTrue(workoutsPage.isPlanDescriptionInputDisplayed(), "Plan description is not displayed");
+        assertTrue(workoutsPage.isPlanNameInputDisplayed(), "Plan name is not displayed");
+        assertTrue(workoutsPage.getPlanCardsCount() > 0 || workoutsPage.isEmptyStateDisplayed(), "Either workout plans or empty state should be displayed");
+    }
     private String createUniqueWorkoutName(){
         return "Workout " + UUID.randomUUID();
     }
