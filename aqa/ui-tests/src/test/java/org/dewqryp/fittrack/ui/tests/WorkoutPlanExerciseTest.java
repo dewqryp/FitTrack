@@ -97,4 +97,34 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         assertEquals("Exercise removed from workout plan.", planPage.getSuccessMessage());
         assertFalse(planPage.isExerciseDisplayed("Bench Press"), "Bench Press should no longer be displayed in the workout plan");
     }
+
+    @Test
+    void shouldNotAllowAddingSameExerciseTwice() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        assertTrue(planPage.isExerciseAvailable("Bench Press"), "Bench Press should initially be available");
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+        assertTrue(planPage.isSuccessMessageDisplayed());
+        assertFalse(planPage.isExerciseAvailable("Bench Press"), "Bench Press should no longer be available after being added");
+
+        assertEquals(1, planPage.getExerciseNames().stream().filter("Bench Press"::equals).count(), "Workout plan should contain Bench Press exactly once");
+    }
 }

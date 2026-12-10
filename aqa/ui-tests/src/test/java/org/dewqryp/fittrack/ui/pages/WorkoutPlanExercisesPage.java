@@ -111,4 +111,9 @@ public class WorkoutPlanExercisesPage extends BasePage {
         return driver.findElements(exerciseCard).stream().anyMatch(card -> card.findElement(By.cssSelector("h3"))
                 .getText().equals(exerciseName));
     }
+
+    public boolean isExerciseAvailable(String exerciseName) {
+        Select select = new Select(find(exerciseSelect));
+        return select.getOptions().stream().anyMatch(option -> option.getText().equals(exerciseName));
+    }
 }
