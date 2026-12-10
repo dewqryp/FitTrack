@@ -15,7 +15,10 @@ public class WorkoutPlanExercisesPage extends BasePage {
     private final By exerciseCard =  By.cssSelector(".exercises-grid .exercise-card");
     private final By successMessage = By.cssSelector(".workout-message.success");
     private final By emptyDashboard = By.cssSelector(".dashboard-empty");
-
+    private final By exercisesGrid = By.cssSelector(".exercises-grid");
+    private final By addExerciseButton = By.cssSelector(".workout-form-card button[type='submit']");
+    private final By planTitle = By.cssSelector(".workouts-header h1");
+    private final By planExercisesTitle = By.cssSelector(".dashboard-section h2");
 
     public WorkoutPlanExercisesPage(WebDriver driver) {
         super(driver);
@@ -58,7 +61,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
     }
 
     public boolean isEmptyStateDisplayed() {
-        return isDisplayed(emptyDashboard);
+        return !driver.findElements(emptyDashboard).isEmpty();
     }
 
     private WebElement findExerciseCard(String exerciseName) {
@@ -109,6 +112,10 @@ public class WorkoutPlanExercisesPage extends BasePage {
                 .getText().equals(exerciseName));
     }
 
+    public boolean isExercisesGridDisplayed() {
+        return !driver.findElements(exercisesGrid).isEmpty();
+    }
+
     public boolean isExerciseAvailable(String exerciseName) {
         Select select = new Select(find(exerciseSelect));
         return select.getOptions().stream().anyMatch(option -> option.getText().equals(exerciseName));
@@ -133,5 +140,36 @@ public class WorkoutPlanExercisesPage extends BasePage {
         return isFieldInvalid("#exercise-rest");
     }
 
+    public boolean isAddExerciseButtonDisabled() {
+        WebElement button = find(By.cssSelector(".workout-form-card button[type='submit']"));
+        return !button.isEnabled();
+    }
 
+    public String getPlanTitle() {
+        return getText(planTitle);
+    }
+
+    public String getPlanExercisesTitle() {
+        return getText(planExercisesTitle);
+    }
+
+    public boolean isAddExerciseButtonDisplayed(){
+        return isDisplayed(addExerciseButton);
+    }
+
+    public boolean isExerciseSelectDisplayed(){
+        return isDisplayed(exerciseSelect);
+    }
+
+    public boolean isExerciseSetsDisplayed(){
+        return isDisplayed(exerciseSets);
+    }
+
+    public boolean isExerciseRepsDisplayed(){
+        return isDisplayed(exerciseReps);
+    }
+
+    public boolean isExerciseRestDisplayed(){
+        return isDisplayed(exerciseRest);
+    }
 }

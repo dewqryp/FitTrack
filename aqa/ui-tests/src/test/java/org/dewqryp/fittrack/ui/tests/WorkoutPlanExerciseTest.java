@@ -211,5 +211,92 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         );
     }
 
+    @Test
+    void shouldDisableAddExerciseButtonWhenNoExerciseIsSelected() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL must be set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD must be set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        assertTrue(planPage.isAddExerciseButtonDisabled(), "Add exercise button should be disabled when no exercise is selected");
+    }
+
+    @Test
+    void shouldEnableAddExerciseButtonWhenExerciseIsSelected() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL must be set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD must be set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        assertTrue(planPage.isAddExerciseButtonDisabled(), "Add exercise button should be disabled when no exercise is selected");
+
+        planPage.selectExercise("Bench Press");
+
+        assertFalse(planPage.isAddExerciseButtonDisabled(), "Add exercise button should be enabled when exercise is selected");
+    }
+
+    @Test
+    void shouldCheckWorkoutPlanExercisePage(){
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL must be set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD must be set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+        assertEquals(planName, planPage.getPlanTitle(), "Plan title should be the same as the expected value");
+        assertEquals("Exercises in this plan", planPage.getPlanExercisesTitle());
+        assertTrue(planPage.isExerciseRepsDisplayed(), "Reps should be displayed");
+        assertTrue(planPage.isExerciseSetsDisplayed(), "Sets should be displayed");
+        assertTrue(planPage.isExerciseRestDisplayed(),  "Rests should be displayed");
+        assertTrue(planPage.isExerciseSelectDisplayed(),  "Select should be displayed");
+        assertTrue(planPage.isAddExerciseButtonDisplayed(),  "Add exercise button should be displayed");
+        assertTrue(planPage.isEmptyStateDisplayed() || planPage.isExercisesGridDisplayed(), "Either exercises grid or empty state should be displayed");
+    }
 
 }
