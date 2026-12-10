@@ -176,6 +176,33 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         assertTrue(planPage.getExerciseNames().isEmpty());
     }
 
+    @Test
+    void shouldAllowAddingExerciseWithMinimumValidParameters() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("1");
+        planPage.enterReps("1");
+        planPage.enterRest("0");
+        planPage.addExercise();
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        assertTrue(planPage.getExerciseNames().contains("Bench Press"), "Bench Press should be added with minimum valid parameters");
+    }
+
+
     static Stream<Arguments> invalidExerciseParameters() {
         return Stream.of(
                 Arguments.of("0", "10", "60", "sets"),
@@ -183,4 +210,6 @@ public class WorkoutPlanExerciseTest extends BaseTest {
                 Arguments.of("3", "10", "-1", "rest")
         );
     }
+
+
 }

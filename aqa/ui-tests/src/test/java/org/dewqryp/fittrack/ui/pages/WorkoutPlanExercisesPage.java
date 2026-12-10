@@ -1,10 +1,7 @@
 package org.dewqryp.fittrack.ui.pages;
 
 import org.dewqryp.fittrack.ui.base.BasePage;
-import org.openqa.selenium.Alert;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
@@ -117,15 +114,24 @@ public class WorkoutPlanExercisesPage extends BasePage {
         return select.getOptions().stream().anyMatch(option -> option.getText().equals(exerciseName));
     }
 
+    private boolean isFieldInvalid(String selector) {
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
+                "return document.querySelector(arguments[0]).validity.valid === false;",
+                selector
+        );
+    }
+
     public boolean isSetsInvalid() {
-        return !driver.findElements(By.cssSelector("#exercise-sets:invalid")).isEmpty();
+        return isFieldInvalid("#exercise-sets");
     }
 
     public boolean isRepsInvalid() {
-        return !driver.findElements(By.cssSelector("#exercise-reps:invalid")).isEmpty();
+        return isFieldInvalid("#exercise-reps");
     }
 
     public boolean isRestInvalid() {
-        return !driver.findElements(By.cssSelector("#exercise-rest:invalid")).isEmpty();
+        return isFieldInvalid("#exercise-rest");
     }
+
+
 }
