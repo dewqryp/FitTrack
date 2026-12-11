@@ -128,6 +128,10 @@ public class WorkoutPlanExercisesPage extends BasePage {
         );
     }
 
+    public void startWorkout() {
+        click(startWorkoutButton);
+    }
+
     public boolean isSetsInvalid() {
         return isFieldInvalid("#exercise-sets");
     }

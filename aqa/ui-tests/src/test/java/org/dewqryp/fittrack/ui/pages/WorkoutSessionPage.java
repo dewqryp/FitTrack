@@ -43,4 +43,8 @@ public class WorkoutSessionPage extends BasePage {
         new Select(find(selectRestTime)).selectByValue(duration);
     }
 
+    public void finishSession(){
+        click(finishButton);
+    }
+
 }
