@@ -45,6 +45,10 @@ public class WorkoutSessionPage extends BasePage {
 
     public void finishSession(){
         click(finishButton);
+        driver.switchTo().alert().accept();
     }
 
+    public String getSelectedRestTime(){
+        return new Select(find(selectRestTime)).getFirstSelectedOption().getAttribute("value");
+    }
 }
