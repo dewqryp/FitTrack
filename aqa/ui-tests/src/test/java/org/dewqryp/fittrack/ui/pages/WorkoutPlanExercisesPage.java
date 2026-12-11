@@ -19,7 +19,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
     private final By addExerciseButton = By.cssSelector(".workout-form-card button[type='submit']");
     private final By planTitle = By.cssSelector(".workouts-header h1");
     private final By planExercisesTitle = By.cssSelector(".dashboard-section h2");
-
+    private final By startWorkoutButton = By.xpath("//button[normalize-space()='Start workout']");
     public WorkoutPlanExercisesPage(WebDriver driver) {
         super(driver);
     }
@@ -61,7 +61,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
     }
 
     public boolean isEmptyStateDisplayed() {
-        return !driver.findElements(emptyDashboard).isEmpty();
+        return driver.findElements(emptyDashboard).isEmpty();
     }
 
     private WebElement findExerciseCard(String exerciseName) {
