@@ -6,6 +6,7 @@ import org.dewqryp.fittrack.ui.pages.ExercisesPage;
 import org.dewqryp.fittrack.ui.pages.LoginPage;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ExerciseTest extends BaseTest {
@@ -20,5 +21,21 @@ public class ExerciseTest extends BaseTest {
         exercisesPage.open(ConfigReader.getProperty("base.url"));
         assertTrue(exercisesPage.isPageDisplayed());
         assertTrue(exercisesPage.getPageTitle().contains("Exercises"));
+    }
+
+    @Test
+    void shouldSearchExercisesByName(){
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginPage.login(System.getenv("FITTRACK_TEST_EMAIL"), System.getenv("FITTRACK_TEST_PASSWORD"));
+        assertTrue(loginPage.isRedirectedToDashboard());
+        ExercisesPage exercisesPage = new ExercisesPage(driver);
+
+        exercisesPage.open(ConfigReader.getProperty("base.url"));
+        exercisesPage.searchExercise("Bench Press");
+        exercisesPage.searchExercise("Bench Press");
+        exercisesPage.waitForExerciseCount(1);
+        assertEquals(1, exercisesPage.getExerciseNames().size());
+        assertTrue(exercisesPage.getExerciseNames().contains("Bench Press"));
     }
 }
