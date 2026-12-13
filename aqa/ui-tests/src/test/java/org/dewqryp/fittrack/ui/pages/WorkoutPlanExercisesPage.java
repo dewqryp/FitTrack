@@ -44,8 +44,20 @@ public class WorkoutPlanExercisesPage extends BasePage {
         type(exerciseRest, restSeconds);
     }
 
+
     public void addExercise() {
-        click(By.cssSelector(".workout-form-card button[type='submit']"));
+        click(addExerciseButton);
+        wait.until(driver -> !driver.findElements(exerciseCard).isEmpty());
+    }
+
+    public boolean isStartWorkoutButtonDisabled() {
+        WebElement button = find(startWorkoutButton);
+        return !button.isEnabled();
+    }
+
+    public void cancelExerciseEditing(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        card.findElement(By.cssSelector(".plan-action.cancel")).click();
     }
 
     public List<String> getExerciseNames() {
@@ -131,6 +143,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
     public void startWorkout() {
         click(startWorkoutButton);
     }
+
 
     public boolean isSetsInvalid() {
         return isFieldInvalid("#exercise-sets");

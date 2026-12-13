@@ -221,6 +221,41 @@ public class WorkoutTest extends BaseTest {
         assertTrue(workoutsPage.getPlanDescriptions().contains(originalDescription));
     }
 
+    @Test
+    void shouldNotUpdateWorkoutPlanWhenNameContainsOnlyWhitespace() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = createUniqueWorkoutName();
+        String originalDescription = "Original description " + UUID.randomUUID();
+
+        workoutsPage.createPlan(planName, originalDescription);
+        workoutsPage.editPlan(planName, "   ", originalDescription);
+
+        assertEquals(
+                "Please fill in both fields.",
+                workoutsPage.getErrorMessage()
+        );
+
+        workoutsPage.cancelEditPlan();
+
+        assertTrue(workoutsPage.getPlanNames().contains(planName));
+        assertTrue(workoutsPage.getPlanDescriptions().contains(originalDescription));
+    }
+
     private String createUniqueWorkoutName(){
         return "Workout " + UUID.randomUUID();
     }

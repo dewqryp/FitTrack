@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -297,6 +298,224 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         assertTrue(planPage.isExerciseSelectDisplayed(),  "Select should be displayed");
         assertTrue(planPage.isAddExerciseButtonDisplayed(),  "Add exercise button should be displayed");
         assertTrue(planPage.isEmptyStateDisplayed() || planPage.isExercisesGridDisplayed(), "Either exercises grid or empty state should be displayed");
+    }
+
+
+    @Test
+    void shouldMakeExerciseAvailableAfterRemovingItFromWorkoutPlan() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertTrue(planPage.isExerciseDisplayed("Bench Press"));
+        assertFalse(planPage.isExerciseAvailable("Bench Press"));
+
+        planPage.removeExercise("Bench Press");
+        planPage.confirmRemoval();
+
+        assertEquals(
+                "Exercise removed from workout plan.",
+                planPage.getSuccessMessage()
+        );
+
+        assertFalse(planPage.isExerciseDisplayed("Bench Press"));
+        assertTrue(
+                planPage.isExerciseAvailable("Bench Press"),
+                "Bench Press should become available after removal"
+        );
+    }
+
+    @Test
+    void shouldDisableStartWorkoutButtonWhenPlanHasNoExercises() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        assertTrue(
+                planPage.isStartWorkoutButtonDisabled(),
+                "Start workout button should be disabled when the plan has no exercises"
+        );
+    }
+
+    @Test
+    void shouldEnableStartWorkoutButtonWhenPlanHasExercises() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        assertTrue(planPage.isStartWorkoutButtonDisabled());
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals(
+                "Exercise added to workout plan.",
+                planPage.getSuccessMessage()
+        );
+
+        assertFalse(
+                planPage.isStartWorkoutButtonDisabled(),
+                "Start workout button should be enabled when the plan has exercises"
+        );
+    }
+
+    @Test
+    void shouldCancelExerciseEditingWithoutSavingChanges() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals(
+                "Exercise added to workout plan.",
+                planPage.getSuccessMessage()
+        );
+
+        String originalDetails = planPage.getExerciseTrainingDetails("Bench Press");
+
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "5", "15", "120", "0");
+        planPage.cancelExerciseEditing("Bench Press");
+
+        assertEquals(
+                originalDetails,
+                planPage.getExerciseTrainingDetails("Bench Press"),
+                "Exercise details should remain unchanged after cancelling editing"
+        );
+    }
+
+    @Test
+    void shouldSortExercisesByOrderAfterUpdatingExercise() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+
+        String email = System.getenv("FITTRACK_TEST_EMAIL");
+        String password = System.getenv("FITTRACK_TEST_PASSWORD");
+
+        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
+        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
+
+        loginPage.login(email, password);
+        assertTrue(loginPage.isRedirectedToDashboard());
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(ConfigReader.getProperty("base.url"));
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        planPage.selectExercise("Squat");
+        planPage.enterSets("3");
+        planPage.enterReps("10");
+        planPage.enterRest("90");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "3", "12", "60", "5");
+        planPage.saveExerciseChanges("Bench Press");
+
+        assertEquals("Exercise updated successfully.", planPage.getSuccessMessage());
+
+        assertEquals(
+                List.of("Squat", "Bench Press"),
+                planPage.getExerciseNames(),
+                "Exercises should be sorted by order index"
+        );
     }
 
 }
