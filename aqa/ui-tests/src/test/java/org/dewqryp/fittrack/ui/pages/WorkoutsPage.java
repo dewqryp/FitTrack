@@ -5,7 +5,9 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 public class WorkoutsPage extends BasePage {
@@ -28,7 +30,7 @@ public class WorkoutsPage extends BasePage {
     private final By deleteButton = By.cssSelector(".plan-action.delete");
     private final By saveButton = By.cssSelector(".plan-action.save");
     private final By cancelButton = By.cssSelector(".plan-action.cancel");
-
+    private final WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     public WorkoutsPage(WebDriver driver) {
         super(driver);
     }
@@ -75,8 +77,21 @@ public class WorkoutsPage extends BasePage {
         return driver.findElements(planCard).size();
     }
 
+    public void waitUntilPlansAreDisplayed() {
+        wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(plansGrid));
+    }
+
+    public void cancelEditPlan() {
+        WebElement card = wait.until(driver ->
+                driver.findElements(planCard).stream().filter(element -> !element.findElements(By.cssSelector("[id^='edit-name-']")).isEmpty())
+                        .findFirst().orElse(null)
+        );
+
+        card.findElement(By.cssSelector(".plan-action.cancel")).click();
+    }
+
     public boolean isEmptyStateDisplayed() {
-        return driver.findElements(emptyState).isEmpty();
+        return isDisplayed(emptyState);
     }
 
     private WebElement getPlanCardByName(String planName) {
