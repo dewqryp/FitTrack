@@ -82,6 +82,11 @@ public class ExercisesPage extends BasePage {
         return isDisplayed(loadingMessage);
     }
 
+
+    public void waitForElementsToAppear() {
+        wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(exerciseCards));
+    }
+
     public void selectMuscleGroup(String muscleGroup){
         new Select(find(muscleFilter)).selectByVisibleText(muscleGroup);
     }

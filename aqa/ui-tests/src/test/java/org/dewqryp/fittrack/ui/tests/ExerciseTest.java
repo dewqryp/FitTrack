@@ -55,4 +55,22 @@ public class ExerciseTest extends BaseTest {
         assertTrue(exercises.stream().allMatch(exercise -> exercise.contains("Chest")));
 
     }
+
+    @Test
+    void shouldResetExerciseFilters(){
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginPage.login(System.getenv("FITTRACK_TEST_EMAIL"), System.getenv("FITTRACK_TEST_PASSWORD"));
+        assertTrue(loginPage.isRedirectedToDashboard());
+        ExercisesPage exercisesPage = new ExercisesPage(driver);
+        exercisesPage.open(ConfigReader.getProperty("base.url"));
+        exercisesPage.waitForElementsToAppear();
+        int initialCount = exercisesPage.getExerciseCount();
+        exercisesPage.selectMuscleGroup("Chest");
+        exercisesPage.waitForExerciseCount(2);
+        assertEquals(2, exercisesPage.getExerciseCount());
+        exercisesPage.resetFilters();
+        exercisesPage.waitForExerciseCount(initialCount);
+        assertEquals(initialCount, exercisesPage.getExerciseCount());
+    }
 }
