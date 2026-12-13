@@ -6,6 +6,8 @@ import org.dewqryp.fittrack.ui.pages.ExercisesPage;
 import org.dewqryp.fittrack.ui.pages.LoginPage;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,9 +35,24 @@ public class ExerciseTest extends BaseTest {
 
         exercisesPage.open(ConfigReader.getProperty("base.url"));
         exercisesPage.searchExercise("Bench Press");
-        exercisesPage.searchExercise("Bench Press");
         exercisesPage.waitForExerciseCount(1);
         assertEquals(1, exercisesPage.getExerciseNames().size());
         assertTrue(exercisesPage.getExerciseNames().contains("Bench Press"));
+    }
+
+    @Test
+    void shouldFilterExercisesByMuscleGroup(){
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginPage.login(System.getenv("FITTRACK_TEST_EMAIL"), System.getenv("FITTRACK_TEST_PASSWORD"));
+        assertTrue(loginPage.isRedirectedToDashboard());
+        ExercisesPage exercisesPage = new ExercisesPage(driver);
+        exercisesPage.open(ConfigReader.getProperty("base.url"));
+        exercisesPage.selectMuscleGroup("Chest");
+        exercisesPage.waitForExerciseCount(2);
+        assertEquals(2, exercisesPage.getExerciseNames().size());
+        List<String> exercises = exercisesPage.getMuscleGroups();
+        assertTrue(exercises.stream().allMatch(exercise -> exercise.contains("Chest")));
+
     }
 }
