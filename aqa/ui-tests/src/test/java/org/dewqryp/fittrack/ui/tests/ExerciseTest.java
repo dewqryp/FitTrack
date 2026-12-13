@@ -75,6 +75,24 @@ public class ExerciseTest extends BaseTest {
     }
 
     @Test
+    void shouldResetExerciseFiltersWhenSearching(){
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginPage.login(System.getenv("FITTRACK_TEST_EMAIL"), System.getenv("FITTRACK_TEST_PASSWORD"));
+        assertTrue(loginPage.isRedirectedToDashboard());
+        ExercisesPage exercisesPage = new ExercisesPage(driver);
+        exercisesPage.open(ConfigReader.getProperty("base.url"));
+        exercisesPage.waitForElementsToAppear();
+        int initialCount = exercisesPage.getExerciseCount();
+        exercisesPage.searchExercise("Queue");
+        exercisesPage.waitForExerciseCount(0);
+        assertTrue(exercisesPage.isEmptyStateDisplayed());
+        exercisesPage.resetFilters();
+        exercisesPage.waitForExerciseCount(initialCount);
+        assertEquals(initialCount, exercisesPage.getExerciseCount());
+    }
+
+    @Test
     void shouldDisplayEmptyStateWhenNoExercisesFound(){
         LoginPage loginPage = new LoginPage(driver);
         loginPage.open(ConfigReader.getProperty("base.url"));
