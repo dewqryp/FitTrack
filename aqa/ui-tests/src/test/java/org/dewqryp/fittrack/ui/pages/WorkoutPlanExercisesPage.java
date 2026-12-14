@@ -47,7 +47,12 @@ public class WorkoutPlanExercisesPage extends BasePage {
 
     public void addExercise() {
         click(addExerciseButton);
-        wait.until(driver -> !driver.findElements(exerciseCard).isEmpty());
+
+        wait.until(driver -> {
+            boolean exerciseAdded = !driver.findElements(exerciseCard).isEmpty();
+            boolean formInvalid = !(Boolean) ((JavascriptExecutor) driver).executeScript("return document.querySelector('.workout-form-card form').checkValidity();");
+            return exerciseAdded || formInvalid;
+        });
     }
 
     public boolean isStartWorkoutButtonDisabled() {
@@ -73,7 +78,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
     }
 
     public boolean isEmptyStateDisplayed() {
-        return driver.findElements(emptyDashboard).isEmpty();
+        return isDisplayed(emptyDashboard);
     }
 
     private WebElement findExerciseCard(String exerciseName) {
@@ -113,7 +118,12 @@ public class WorkoutPlanExercisesPage extends BasePage {
 
     public String getExerciseTrainingDetails(String exerciseName) {
         WebElement card = findExerciseCard(exerciseName);
-        return card.findElement(By.cssSelector(".exercise-equipment")).getText();
+        WebElement details = card.findElement(By.cssSelector(".exercise-equipment"));
+
+        String setsAndReps = details.findElement(By.cssSelector("strong")).getText();
+        String rest = details.findElements(By.tagName("span")).get(0).getText();
+
+        return setsAndReps + "\n" + rest;
     }
 
     public void removeExercise(String exerciseName) {
@@ -179,6 +189,18 @@ public class WorkoutPlanExercisesPage extends BasePage {
 
     public String getSelectedExercise() {
         return new Select(find(exerciseSelect)).getFirstSelectedOption().getText();
+    }
+
+    public boolean isEditSetsInvalid(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        WebElement setsInput = card.findElement(
+                By.cssSelector("form.workout-form input[type='number']")
+        );
+
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
+                "return arguments[0].validity.valid === false;",
+                setsInput
+        );
     }
 
     public String getSetsValue() {

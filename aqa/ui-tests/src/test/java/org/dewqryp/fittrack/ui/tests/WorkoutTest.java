@@ -2,7 +2,6 @@ package org.dewqryp.fittrack.ui.tests;
 
 import org.dewqryp.fittrack.ui.base.BaseTest;
 import org.dewqryp.fittrack.ui.config.ConfigReader;
-import org.dewqryp.fittrack.ui.pages.LoginPage;
 import org.dewqryp.fittrack.ui.pages.WorkoutsPage;
 import org.junit.jupiter.api.Test;
 
@@ -13,17 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 public class WorkoutTest extends BaseTest {
     @Test
     void shouldCreateWorkoutPlan(){
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-        loginPage.login(email, password);
         String planName = createUniqueWorkoutName();
-        assertTrue(loginPage.isRedirectedToDashboard(), "User was not redirected to dashboard");
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
         workoutsPage.createPlan(planName, "Workout plan");
         assertTrue(workoutsPage.isPageDisplayed());
         assertEquals("Workout plans", workoutsPage.getPageTitle());
@@ -34,17 +26,10 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldEditWorkoutPlan(){
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-        loginPage.login(email, password);
         String planName = createUniqueWorkoutName();
-        assertTrue(loginPage.isRedirectedToDashboard(), "User was not redirected to dashboard");
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
         workoutsPage.createPlan(planName, "Workout plan");
         String updatedPlanName = planName + " Updated";
         workoutsPage.editPlan(planName, updatedPlanName, "Updated description");
@@ -55,17 +40,10 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldDeleteWorkoutPlan(){
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-        loginPage.login(email, password);
         String planName = createUniqueWorkoutName();
-        assertTrue(loginPage.isRedirectedToDashboard(), "User was not redirected to dashboard");
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
         workoutsPage.createPlan(planName, "Workout plan");
         workoutsPage.deletePlan(planName);
         assertEquals("Workout plan deleted successfully.", workoutsPage.getSuccessMessage());
@@ -74,17 +52,10 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldNotDeleteWorkoutPlan(){
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-        loginPage.login(email, password);
         String planName = createUniqueWorkoutName();
-        assertTrue(loginPage.isRedirectedToDashboard(), "User was not redirected to dashboard");
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
         workoutsPage.createPlan(planName, "Workout plan");
         workoutsPage.cancelDeletePlan(planName);
         assertTrue(workoutsPage.getPlanNames().contains(planName));
@@ -93,16 +64,9 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldCheckWorkoutsPage(){
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-        loginPage.login(email, password);
-        assertTrue(loginPage.isRedirectedToDashboard(), "User was not redirected to dashboard");
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
         assertEquals("Workout plans", workoutsPage.getPageTitle());
         assertTrue(workoutsPage.isPageDisplayed(), "Workout page is not displayed");
         assertTrue(workoutsPage.isCreatePlanButtonDisplayed(), "Create plan button is not displayed");
@@ -115,21 +79,11 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldNotCreateWorkoutPlanWhenNameContainsOnlyWhitespace() {
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
 
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
 
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-
-        loginPage.login(email, password);
-        assertTrue(loginPage.isRedirectedToDashboard());
-
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
         workoutsPage.waitUntilPlansAreDisplayed();
         int initialPlansCount = workoutsPage.getPlanCardsCount();
 
@@ -150,21 +104,11 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldNotCreateWorkoutPlanWhenDescriptionContainsOnlyWhitespace() {
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
 
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
 
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-
-        loginPage.login(email, password);
-        assertTrue(loginPage.isRedirectedToDashboard());
-
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
 
         workoutsPage.waitUntilPlansAreDisplayed();
 
@@ -173,35 +117,18 @@ public class WorkoutTest extends BaseTest {
 
         workoutsPage.createPlan(planName, "   ");
 
-        assertEquals(
-                "Please fill in both fields.",
-                workoutsPage.getErrorMessage()
-        );
+        assertEquals("Please fill in both fields.", workoutsPage.getErrorMessage());
 
-        assertEquals(
-                initialPlansCount,
-                workoutsPage.getPlanCardsCount(),
-                "A workout plan should not be created"
-        );
+        assertEquals(initialPlansCount, workoutsPage.getPlanCardsCount(), "A workout plan should not be created");
     }
 
     @Test
     void shouldNotUpdateWorkoutPlanWhenDescriptionContainsOnlyWhitespace() {
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
+        loginAsTestUser();
 
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
 
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-
-        loginPage.login(email, password);
-        assertTrue(loginPage.isRedirectedToDashboard());
-
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
 
 
         String planName = createUniqueWorkoutName();
@@ -210,10 +137,7 @@ public class WorkoutTest extends BaseTest {
         workoutsPage.createPlan(planName, originalDescription);
         workoutsPage.editPlan(planName, planName, "   ");
 
-        assertEquals(
-                "Please fill in both fields.",
-                workoutsPage.getErrorMessage()
-        );
+        assertEquals("Please fill in both fields.", workoutsPage.getErrorMessage());
 
         workoutsPage.cancelEditPlan();
 
@@ -223,21 +147,9 @@ public class WorkoutTest extends BaseTest {
 
     @Test
     void shouldNotUpdateWorkoutPlanWhenNameContainsOnlyWhitespace() {
-        LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(ConfigReader.getProperty("base.url"));
-
+        loginAsTestUser();
         WorkoutsPage workoutsPage = new WorkoutsPage(driver);
-
-        String email = System.getenv("FITTRACK_TEST_EMAIL");
-        String password = System.getenv("FITTRACK_TEST_PASSWORD");
-
-        assertNotNull(email, "FITTRACK_TEST_EMAIL is not set");
-        assertNotNull(password, "FITTRACK_TEST_PASSWORD is not set");
-
-        loginPage.login(email, password);
-        assertTrue(loginPage.isRedirectedToDashboard());
-
-        workoutsPage.open(ConfigReader.getProperty("base.url"));
+        workoutsPage.open(getBaseUrl());
 
         String planName = createUniqueWorkoutName();
         String originalDescription = "Original description " + UUID.randomUUID();
@@ -256,8 +168,5 @@ public class WorkoutTest extends BaseTest {
         assertTrue(workoutsPage.getPlanDescriptions().contains(originalDescription));
     }
 
-    private String createUniqueWorkoutName(){
-        return "Workout " + UUID.randomUUID();
-    }
 
 }
