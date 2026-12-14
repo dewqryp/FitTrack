@@ -81,6 +81,13 @@ public class WorkoutPlanExercisesPage extends BasePage {
                 .findFirst().orElseThrow(() -> new AssertionError("Exercise not found: " + exerciseName));
     }
 
+    public void cancelRemoval() {
+        Alert alert = wait.until(
+                org.openqa.selenium.support.ui.ExpectedConditions.alertIsPresent()
+        );
+        alert.dismiss();
+    }
+
     public void clickEditExercise(String exerciseName) {
         WebElement card = findExerciseCard(exerciseName);
         card.findElement(By.cssSelector(".plan-action.edit")).click();
@@ -168,6 +175,22 @@ public class WorkoutPlanExercisesPage extends BasePage {
 
     public String getPlanExercisesTitle() {
         return getText(planExercisesTitle);
+    }
+
+    public String getSelectedExercise() {
+        return new Select(find(exerciseSelect)).getFirstSelectedOption().getText();
+    }
+
+    public String getSetsValue() {
+        return find(exerciseSets).getAttribute("value");
+    }
+
+    public String getRepsValue() {
+        return find(exerciseReps).getAttribute("value");
+    }
+
+    public String getRestValue() {
+        return find(exerciseRest).getAttribute("value");
     }
 
     public boolean isAddExerciseButtonDisplayed(){
