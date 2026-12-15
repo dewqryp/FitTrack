@@ -182,6 +182,18 @@ public class WorkoutPlanExercisesPage extends BasePage {
         );
     }
 
+    public boolean isEditOrderInvalid(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        WebElement orderInput = card.findElements(
+                By.cssSelector("form.workout-form input[type='number']")
+        ).get(3);
+
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
+                "return arguments[0].validity.valid === false;",
+                orderInput
+        );
+    }
+
     public void startWorkout() {
         click(startWorkoutButton);
     }
