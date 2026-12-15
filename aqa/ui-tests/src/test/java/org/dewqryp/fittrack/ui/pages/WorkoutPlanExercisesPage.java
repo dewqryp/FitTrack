@@ -194,6 +194,14 @@ public class WorkoutPlanExercisesPage extends BasePage {
         );
     }
 
+    public boolean isEditFormDisplayed(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+
+        return !card.findElements(
+                By.cssSelector("form.workout-form")
+        ).isEmpty();
+    }
+
     public void startWorkout() {
         click(startWorkoutButton);
     }

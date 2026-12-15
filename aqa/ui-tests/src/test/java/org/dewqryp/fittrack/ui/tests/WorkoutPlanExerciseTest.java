@@ -670,5 +670,38 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         );
     }
 
+    @Test
+    void shouldAllowUpdatingExerciseWithMinimumValidParameters() {
+        loginAsTestUser();
 
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        String originalDetails = planPage.getExerciseTrainingDetails("Bench Press");
+
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "1", "1", "0", "0");
+        planPage.saveExerciseChanges("Bench Press");
+
+        assertNotEquals(
+                originalDetails,
+                planPage.getExerciseTrainingDetails("Bench Press")
+        );
+
+        assertFalse(planPage.isEditFormDisplayed("Bench Press"));
+    }
 }
