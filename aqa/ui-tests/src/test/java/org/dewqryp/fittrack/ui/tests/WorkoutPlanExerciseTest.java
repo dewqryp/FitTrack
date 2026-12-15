@@ -590,6 +590,45 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         );
     }
 
+    @Test
+    void shouldNotAllowUpdatingExerciseWithInvalidRest() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        String originalDetails = planPage.getExerciseTrainingDetails("Bench Press");
+
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "3", "12", "-1", "0");
+
+        assertTrue(planPage.isEditRestInvalid("Bench Press"));
+
+        planPage.saveExerciseChanges("Bench Press");
+
+        assertTrue(planPage.isEditRestInvalid("Bench Press"));
+
+        planPage.cancelExerciseEditing("Bench Press");
+
+        assertEquals(
+                originalDetails,
+                planPage.getExerciseTrainingDetails("Bench Press")
+        );
+    }
     
 
 
