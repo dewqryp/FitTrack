@@ -93,6 +93,30 @@ public class WorkoutPlanExercisesPage extends BasePage {
         alert.dismiss();
     }
 
+    public boolean isEditRepsInvalid(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        WebElement repsInput = card.findElements(
+                By.cssSelector("form.workout-form input[type='number']")
+        ).get(1);
+
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
+                "return arguments[0].validity.valid === false;",
+                repsInput
+        );
+    }
+
+    public boolean isEditRestInvalid(String exerciseName) {
+        WebElement card = findExerciseCard(exerciseName);
+        WebElement restInput = card.findElements(
+                By.cssSelector("form.workout-form input[type='number']")
+        ).get(2);
+
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
+                "return arguments[0].validity.valid === false;",
+                restInput
+        );
+    }
+
     public void clickEditExercise(String exerciseName) {
         WebElement card = findExerciseCard(exerciseName);
         card.findElement(By.cssSelector(".plan-action.edit")).click();
@@ -125,6 +149,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
 
         return setsAndReps + "\n" + rest;
     }
+
 
     public void removeExercise(String exerciseName) {
         WebElement card = findExerciseCard(exerciseName);

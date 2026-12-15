@@ -550,6 +550,47 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         assertEquals(originalDetails, planPage.getExerciseTrainingDetails("Bench Press"), "Changing exercise order should not change training details");
     }
 
+    @Test
+    void shouldNotAllowUpdatingExerciseWithInvalidReps() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        String originalDetails = planPage.getExerciseTrainingDetails("Bench Press");
+
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "3", "0", "60", "0");
+
+        assertTrue(planPage.isEditRepsInvalid("Bench Press"));
+
+        planPage.saveExerciseChanges("Bench Press");
+
+        assertTrue(planPage.isEditRepsInvalid("Bench Press"));
+
+        planPage.cancelExerciseEditing("Bench Press");
+
+        assertEquals(
+                originalDetails,
+                planPage.getExerciseTrainingDetails("Bench Press")
+        );
+    }
+
+    
 
 
 }
