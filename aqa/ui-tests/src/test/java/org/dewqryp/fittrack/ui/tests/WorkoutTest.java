@@ -168,5 +168,34 @@ public class WorkoutTest extends BaseTest {
         assertTrue(workoutsPage.getPlanDescriptions().contains(originalDescription));
     }
 
+    @Test
+    void shouldTrimWorkoutPlanNameAndDescriptionWhenCreating() {
+        loginAsTestUser();
 
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = createUniqueWorkoutName();
+        String description = "Workout plan description";
+
+        workoutsPage.createPlan(
+                "   " + planName + "   ",
+                "   " + description + "   "
+        );
+
+        assertEquals(
+                "Workout plan created successfully.",
+                workoutsPage.getSuccessMessage()
+        );
+
+        assertTrue(
+                workoutsPage.getPlanNames().contains(planName),
+                "Plan name should be trimmed before saving"
+        );
+
+        assertTrue(
+                workoutsPage.getPlanDescriptions().contains(description),
+                "Plan description should be trimmed before saving"
+        );
+    }
 }
