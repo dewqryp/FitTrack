@@ -122,6 +122,11 @@ public class WorkoutsPage extends BasePage {
         driver.switchTo().alert().accept();
     }
 
+    public void startEditPlan(String planName) {
+        WebElement card = getPlanCardByName(planName);
+        card.findElement(By.xpath(".//button[normalize-space()='Edit']")).click();
+    }
+
     public void cancelDeletePlan(String planName) {
         WebElement card = getPlanCardByName(planName);
 

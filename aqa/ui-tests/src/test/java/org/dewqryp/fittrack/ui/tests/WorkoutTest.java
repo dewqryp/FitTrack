@@ -198,4 +198,36 @@ public class WorkoutTest extends BaseTest {
                 "Plan description should be trimmed before saving"
         );
     }
+
+    @Test
+    void shouldCancelWorkoutPlanEditingWithoutSavingChanges() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = createUniqueWorkoutName();
+        String description = "Original workout description";
+
+        workoutsPage.createPlan(planName, description);
+
+        assertEquals(
+                "Workout plan created successfully.",
+                workoutsPage.getSuccessMessage()
+        );
+
+        workoutsPage.startEditPlan(planName);
+
+        workoutsPage.cancelEditPlan();
+
+        assertTrue(
+                workoutsPage.getPlanNames().contains(planName),
+                "Original plan name should remain unchanged"
+        );
+
+        assertTrue(
+                workoutsPage.getPlanDescriptions().contains(description),
+                "Original description should remain unchanged"
+        );
+    }
 }
