@@ -704,4 +704,51 @@ public class WorkoutPlanExerciseTest extends BaseTest {
 
         assertFalse(planPage.isEditFormDisplayed("Bench Press"));
     }
+
+    @Test
+    void shouldNotChangeOtherExercisesWhenUpdatingExercise() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        planPage.selectExercise("Bench Press");
+        planPage.enterSets("3");
+        planPage.enterReps("12");
+        planPage.enterRest("60");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        planPage.selectExercise("Squat");
+        planPage.enterSets("4");
+        planPage.enterReps("10");
+        planPage.enterRest("90");
+        planPage.addExercise();
+
+        assertEquals("Exercise added to workout plan.", planPage.getSuccessMessage());
+
+        String squatDetailsBefore = planPage.getExerciseTrainingDetails("Squat");
+
+        // Update first exercise
+        planPage.clickEditExercise("Bench Press");
+        planPage.editExerciseDetails("Bench Press", "5", "8", "120", "0");
+        planPage.saveExerciseChanges("Bench Press");
+
+        assertEquals(
+                squatDetailsBefore,
+                planPage.getExerciseTrainingDetails("Squat")
+        );
+
+        assertEquals(
+                "5 sets × 8 reps",
+                planPage.getExerciseTrainingDetails("Bench Press")
+        );
+    }
 }
