@@ -751,4 +751,32 @@ public class WorkoutPlanExerciseTest extends BaseTest {
                 planPage.getExerciseTrainingDetails("Bench Press")
         );
     }
+
+    @Test
+    void shouldNavigateBackToWorkoutPlans() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = "Workout Plan " + UUID.randomUUID();
+        workoutsPage.createPlan(planName, "Description");
+        workoutsPage.manageExercises(planName);
+
+        WorkoutPlanExercisesPage planPage = new WorkoutPlanExercisesPage(driver);
+
+        assertEquals(planName, planPage.getPlanTitle());
+
+        planPage.clickBackToPlans();
+
+        assertTrue(
+                workoutsPage.isPageDisplayed(),
+                "User should be redirected to the workout plans page"
+        );
+
+        assertTrue(
+                workoutsPage.getPlanNames().contains(planName),
+                "Previously created workout plan should remain in the list"
+        );
+    }
 }
