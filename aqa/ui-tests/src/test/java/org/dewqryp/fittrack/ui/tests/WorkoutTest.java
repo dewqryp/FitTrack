@@ -230,4 +230,43 @@ public class WorkoutTest extends BaseTest {
                 "Original description should remain unchanged"
         );
     }
+
+    @Test
+    void shouldTrimWorkoutPlanNameAndDescriptionWhenUpdating() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String originalName = createUniqueWorkoutName();
+        String updatedName = originalName + " Updated";
+        String updatedDescription = "Updated workout description";
+
+        workoutsPage.createPlan(originalName, "Original description");
+
+        workoutsPage.editPlan(
+                originalName,
+                "   " + updatedName + "   ",
+                "   " + updatedDescription + "   "
+        );
+
+        assertEquals(
+                "Workout plan updated successfully.",
+                workoutsPage.getSuccessMessage()
+        );
+
+        assertTrue(
+                workoutsPage.getPlanNames().contains(updatedName),
+                "Updated plan name should be trimmed before saving"
+        );
+
+        assertTrue(
+                workoutsPage.getPlanDescriptions().contains(updatedDescription),
+                "Updated plan description should be trimmed before saving"
+        );
+
+        assertFalse(
+                workoutsPage.getPlanNames().contains("   " + updatedName + "   ")
+        );
+    }
 }
