@@ -156,6 +156,26 @@ public class WorkoutsPage extends BasePage {
         card.findElement(By.xpath(".//button[normalize-space()='Manage exercises']")).click();
     }
 
+    public String getEditingPlanName() {
+        WebElement input = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector(".plan-card [id^='edit-name-']")
+                )
+        );
+
+        return input.getAttribute("value");
+    }
+
+    public String getEditingPlanDescription() {
+        WebElement input = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector(".plan-card [id^='edit-description-']")
+                )
+        );
+
+        return input.getAttribute("value");
+    }
+
     public boolean isCreatePlanFormDisplayed(){
         return isDisplayed(createPlanForm);
     }

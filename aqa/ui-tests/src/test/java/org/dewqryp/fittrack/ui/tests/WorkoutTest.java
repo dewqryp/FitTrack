@@ -269,4 +269,31 @@ public class WorkoutTest extends BaseTest {
                 workoutsPage.getPlanNames().contains("   " + updatedName + "   ")
         );
     }
+
+    @Test
+    void shouldPopulateWorkoutPlanFieldsWhenEditing() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = createUniqueWorkoutName();
+        String description = "Original workout description";
+
+        workoutsPage.createPlan(planName, description);
+
+        workoutsPage.startEditPlan(planName);
+
+        assertEquals(
+                planName,
+                workoutsPage.getEditingPlanName(),
+                "Edit name field should contain the current plan name"
+        );
+
+        assertEquals(
+                description,
+                workoutsPage.getEditingPlanDescription(),
+                "Edit description field should contain the current description"
+        );
+    }
 }
