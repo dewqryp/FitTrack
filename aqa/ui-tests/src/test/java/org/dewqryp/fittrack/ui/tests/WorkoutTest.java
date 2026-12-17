@@ -296,4 +296,37 @@ public class WorkoutTest extends BaseTest {
                 "Edit description field should contain the current description"
         );
     }
+
+    @Test
+    void shouldClearCreateFormAfterSuccessfulWorkoutPlanCreation() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = createUniqueWorkoutName();
+        String description = "Workout plan description";
+
+        workoutsPage.createPlan(planName, description);
+
+        assertEquals(
+                "Workout plan created successfully.",
+                workoutsPage.getSuccessMessage()
+        );
+
+        assertEquals(
+                "",
+                workoutsPage.getPlanNameInputValue(),
+                "Plan name input should be cleared after creation"
+        );
+
+        assertEquals(
+                "",
+                workoutsPage.getPlanDescriptionInputValue(),
+                "Plan description input should be cleared after creation"
+        );
+
+        assertTrue(workoutsPage.getPlanNames().contains(planName));
+    }
+    
 }

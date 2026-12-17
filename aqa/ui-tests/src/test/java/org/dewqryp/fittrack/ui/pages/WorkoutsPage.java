@@ -176,6 +176,14 @@ public class WorkoutsPage extends BasePage {
         return input.getAttribute("value");
     }
 
+    public String getPlanNameInputValue() {
+        return find(planNameInput).getAttribute("value");
+    }
+
+    public String getPlanDescriptionInputValue() {
+        return find(planDescriptionInput).getAttribute("value");
+    }
+
     public boolean isCreatePlanFormDisplayed(){
         return isDisplayed(createPlanForm);
     }
