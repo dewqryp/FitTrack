@@ -366,4 +366,28 @@ public class WorkoutTest extends BaseTest {
         assertTrue(workoutsPage.getPlanNames().contains(updatedName));
         assertTrue(workoutsPage.getPlanDescriptions().contains(updatedDescription));
     }
+
+    @Test
+    void shouldNotShowSuccessMessageWhenWorkoutPlanDeletionIsCancelled() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String planName = createUniqueWorkoutName();
+
+        workoutsPage.createPlan(planName, "Workout plan");
+
+        workoutsPage.cancelDeletePlan(planName);
+
+        assertTrue(
+                workoutsPage.getPlanNames().contains(planName),
+                "Workout plan should remain after canceling deletion"
+        );
+
+        assertFalse(
+                workoutsPage.getSuccessMessage().equals("Workout plan deleted successfully."),
+                "Deletion success message should not be displayed"
+        );
+    }
 }
