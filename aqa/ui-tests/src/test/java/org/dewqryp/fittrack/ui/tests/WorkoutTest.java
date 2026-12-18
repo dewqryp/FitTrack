@@ -334,4 +334,36 @@ public class WorkoutTest extends BaseTest {
         assertTrue(workoutsPage.getPlanNames().contains(planName));
     }
 
+    @Test
+    void shouldCloseEditFormAfterSuccessfulWorkoutPlanUpdate() {
+        loginAsTestUser();
+
+        WorkoutsPage workoutsPage = new WorkoutsPage(driver);
+        workoutsPage.open(getBaseUrl());
+
+        String originalName = createUniqueWorkoutName();
+        String updatedName = originalName + " Updated";
+        String updatedDescription = "Updated workout description";
+
+        workoutsPage.createPlan(originalName, "Original description");
+
+        workoutsPage.editPlan(
+                originalName,
+                updatedName,
+                updatedDescription
+        );
+
+        assertEquals(
+                "Workout plan updated successfully.",
+                workoutsPage.getSuccessMessage()
+        );
+
+        assertFalse(
+                workoutsPage.isEditWorkoutFormDisplayed(),
+                "Edit form should disappear after successful update"
+        );
+
+        assertTrue(workoutsPage.getPlanNames().contains(updatedName));
+        assertTrue(workoutsPage.getPlanDescriptions().contains(updatedDescription));
+    }
 }
