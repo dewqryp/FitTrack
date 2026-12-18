@@ -31,6 +31,7 @@ public class WorkoutsPage extends BasePage {
     private final By saveButton = By.cssSelector(".plan-action.save");
     private final By cancelButton = By.cssSelector(".plan-action.cancel");
     private final WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    private final By editWorkoutForm = By.cssSelector(".edit-workout-form");
     public WorkoutsPage(WebDriver driver) {
         super(driver);
     }
@@ -186,6 +187,12 @@ public class WorkoutsPage extends BasePage {
 
     public boolean isCreatePlanFormDisplayed(){
         return isDisplayed(createPlanForm);
+    }
+
+    public boolean isEditWorkoutFormDisplayed() {
+        return driver.findElements(editWorkoutForm)
+                .stream()
+                .anyMatch(WebElement::isDisplayed);
     }
 
     public boolean isPlanNameInputDisplayed(){

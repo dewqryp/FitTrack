@@ -220,6 +220,11 @@ public class WorkoutTest extends BaseTest {
 
         workoutsPage.cancelEditPlan();
 
+        assertFalse(
+                workoutsPage.isEditWorkoutFormDisplayed(),
+                "Edit form should disappear after canceling"
+        );
+
         assertTrue(
                 workoutsPage.getPlanNames().contains(planName),
                 "Original plan name should remain unchanged"
@@ -328,5 +333,5 @@ public class WorkoutTest extends BaseTest {
 
         assertTrue(workoutsPage.getPlanNames().contains(planName));
     }
-    
+
 }
