@@ -249,7 +249,7 @@ public class WorkoutPlanExercisesPage extends BasePage {
     }
 
     public void clickBackToPlans() {
-        click(By.xpath("//button[normalize-space()='Back to plans']"));
+        click(By.xpath("//button[contains(normalize-space(), 'Back to plans')]"));
     }
 
     public String getSetsValue() {

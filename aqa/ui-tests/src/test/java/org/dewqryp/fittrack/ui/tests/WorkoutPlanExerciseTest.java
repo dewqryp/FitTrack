@@ -747,7 +747,7 @@ public class WorkoutPlanExerciseTest extends BaseTest {
         );
 
         assertEquals(
-                "5 sets × 8 reps",
+                "5 sets × 8 reps Rest: 120 seconds",
                 planPage.getExerciseTrainingDetails("Bench Press")
         );
     }
